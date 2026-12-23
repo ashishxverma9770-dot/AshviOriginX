@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AshviOriginX — Aerospace Engineering Computation Suite</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; color: #f8fafc; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+    .status-pill {
+      font-size: 0.8rem;
+      color: var(--accent-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent-2);
+      display: inline-block;
+    }
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 24px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--accent); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      padding-bottom: 10px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: #f8fafc;
+      font-size: 0.92rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #0b1120;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: #fff; }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+    .alert.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      background: #0b1220;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-word;
+    }
+    .sub-heading {
+      margin: 16px 0 8px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .chart-controls select {
+      background: #0b1220;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      background: #090f1d;
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .chart-wrap svg { width: 100%; height: auto; display: block; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #f8fafc;
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+    }
+    .meta-foot {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>AshviOriginX</h1>
+      <span class="badge">Analytical Compressible Flow &amp; ISA Suite</span>
+    </div>
+    <div class="status-pill" id="api-status">
+      <span class="status-dot"></span>
+      <span>Checking engine...</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button id="tab-btn-isa" class="tab-btn active" data-tab="isa">ISA 1976 Atmosphere</button>
+    <button id="tab-btn-iso" class="tab-btn" data-tab="iso">Isentropic Flow</button>
+    <button id="tab-btn-ns" class="tab-btn" data-tab="ns">Normal Shock</button>
+    <button id="tab-btn-obq" class="tab-btn" data-tab="obq">Oblique Shock (θ–β–M)</button>
+    <button id="tab-btn-pm" class="tab-btn" data-tab="pm">Prandtl–Meyer Fan</button>
+    <button id="tab-btn-fanno" class="tab-btn" data-tab="fanno">Fanno Flow</button>
+    <button id="tab-btn-rayleigh" class="tab-btn" data-tab="rayleigh">Rayleigh Flow</button>
+      <button id="tab-btn-nozzle" class="tab-btn" data-tab="nozzle">C-D Nozzle</button>
+      <button id="tab-btn-rocket" class="tab-btn" data-tab="rocket">Rocket Propulsion</button>
+      <button id="tab-btn-airfoil" class="tab-btn" data-tab="airfoil">Airfoil &amp; Wing</button>
+      <button id="tab-btn-performance" class="tab-btn" data-tab="performance">Aircraft Performance</button>
+      <button id="tab-btn-jet" class="tab-btn" data-tab="jet">Jet Propulsion</button>
+        <button id="tab-btn-stability" class="tab-btn" data-tab="stability">Stability &amp; Control</button>
+  </nav>
+
+  <main>
+    <!-- 1. ISA 1976 ATMOSPHERE -->
+    <section id="panel-isa" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>ISA 1976 Inputs</span></div>
+          <div class="field">
+            <label for="isa-alt">Geometric Altitude (0–86,000 m or 0–282,152 ft)</label>
+            <input id="isa-alt" type="number" step="any" value="11000" />
+          </div>
+          <div class="field">
+            <label for="isa-unit">Unit</label>
+            <select id="isa-unit">
+              <option value="m" selected>Meters (m)</option>
+              <option value="ft">Feet (ft)</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="isa-run">Calculate Atmosphere</button>
+          <div class="presets">
+            <button class="preset-btn" data-isa="0,m">Sea Level</button>
+            <button class="preset-btn" data-isa="11000,m">Tropopause (11 km)</button>
+            <button class="preset-btn" data-isa="35000,ft">Cruise (35,000 ft)</button>
+            <button class="preset-btn" data-isa="50000,m">Stratopause (50 km)</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="isa-results-card">
+            <div class="card-title"><span>ISA 1976 Results</span></div>
+            <div id="isa-alert" class="alert"></div>
+            <div id="isa-metrics" class="metrics-grid"></div>
+            <div id="isa-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>ISA 1976 Profile Curve</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="isa-series"></select></label>
+              <label><input type="checkbox" id="isa-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="isa-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ISENTROPIC FLOW -->
+    <section id="panel-iso" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Isentropic Flow Inputs</span></div>
+          <div class="field">
+            <label for="iso-mach">Mach Number (M ≥ 0)</label>
+            <input id="iso-mach" type="number" step="any" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="iso-gamma">Specific Heat Ratio (γ)</label>
+            <input id="iso-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <button class="btn-primary" id="iso-run">Calculate Isentropic</button>
+          <div class="presets">
+            <button class="preset-btn" data-iso="0.5,1.4">M = 0.5</button>
+            <button class="preset-btn" data-iso="1.0,1.4">Sonic (M = 1)</button>
+            <button class="preset-btn" data-iso="2.0,1.4">M = 2.0</button>
+            <button class="preset-btn" data-iso="3.5,1.4">M = 3.5</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="iso-results-card">
+            <div class="card-title"><span>Isentropic Ratios &amp; Angles</span></div>
+            <div id="iso-alert" class="alert"></div>
+            <div id="iso-metrics" class="metrics-grid"></div>
+            <div id="iso-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Isentropic Curves vs Mach</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="iso-series"></select></label>
+              <label><input type="checkbox" id="iso-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="iso-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NORMAL SHOCK -->
+    <section id="panel-ns" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Normal Shock Inputs</span></div>
+          <div class="field">
+            <label for="ns-mach1">Upstream Mach (M₁ ≥ 1.0)</label>
+            <input id="ns-mach1" type="number" step="any" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="ns-gamma">Specific Heat Ratio (γ)</label>
+            <input id="ns-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <button class="btn-primary" id="ns-run">Calculate Normal Shock</button>
+          <div class="presets">
+            <button class="preset-btn" data-ns="1.2,1.4">Weak (M₁ = 1.2)</button>
+            <button class="preset-btn" data-ns="2.0,1.4">M₁ = 2.0</button>
+            <button class="preset-btn" data-ns="3.0,1.4">M₁ = 3.0</button>
+            <button class="preset-btn" data-ns="5.0,1.4">Hypersonic (M₁ = 5)</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="ns-results-card">
+            <div class="card-title"><span>Normal Shock Jump Relations</span></div>
+            <div id="ns-alert" class="alert"></div>
+            <div id="ns-metrics" class="metrics-grid"></div>
+            <div id="ns-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Normal Shock Curves vs M₁</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="ns-series"></select></label>
+              <label><input type="checkbox" id="ns-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="ns-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OBLIQUE SHOCK -->
+    <section id="panel-obq" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Oblique Shock Inputs</span></div>
+          <div class="field">
+            <label for="obq-mach1">Upstream Mach (M₁ &gt; 1.0)</label>
+            <input id="obq-mach1" type="number" step="any" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="obq-theta">Deflection Angle θ (deg)</label>
+            <input id="obq-theta" type="number" step="any" value="10" />
+          </div>
+          <div class="field">
+            <label for="obq-gamma">Specific Heat Ratio (γ)</label>
+            <input id="obq-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <button class="btn-primary" id="obq-run">Calculate Oblique Shock</button>
+          <div class="presets">
+            <button class="preset-btn" data-obq="2.0,10,1.4">M₁=2, θ=10°</button>
+            <button class="preset-btn" data-obq="2.0,25,1.4">Detached (θ=25°)</button>
+            <button class="preset-btn" data-obq="3.0,15,1.4">M₁=3, θ=15°</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="obq-results-card">
+            <div class="card-title"><span>Oblique Shock (θ–β–M) Results</span></div>
+            <div id="obq-alert" class="alert"></div>
+            <div id="obq-metrics" class="metrics-grid"></div>
+            <div id="obq-branches"></div>
+            <div id="obq-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Oblique Shock Polar (β vs θ)</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="obq-series"></select></label>
+              <label><input type="checkbox" id="obq-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="obq-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PRANDTL-MEYER EXPANSION FAN -->
+    <section id="panel-pm" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Prandtl–Meyer Inputs</span></div>
+          <div class="field">
+            <label for="pm-mach1">Upstream Mach (M₁ ≥ 1.0)</label>
+            <input id="pm-mach1" type="number" step="any" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="pm-theta">Expansion Turn Angle θ (deg)</label>
+            <input id="pm-theta" type="number" step="any" value="10" />
+          </div>
+          <div class="field">
+            <label for="pm-gamma">Specific Heat Ratio (γ)</label>
+            <input id="pm-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <button class="btn-primary" id="pm-run">Calculate Expansion Fan</button>
+          <div class="presets">
+            <button class="preset-btn" data-pm="2.0,10,1.4">M₁=2, θ=10°</button>
+            <button class="preset-btn" data-pm="1.5,15,1.4">M₁=1.5, θ=15°</button>
+            <button class="preset-btn" data-pm="2.0,110,1.4">Vacuum Limit</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="pm-results-card">
+            <div class="card-title"><span>Prandtl–Meyer Expansion Results</span></div>
+            <div id="pm-alert" class="alert"></div>
+            <div id="pm-metrics" class="metrics-grid"></div>
+            <div id="pm-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Expansion Fan Curves vs Turn Angle θ</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="pm-series"></select></label>
+              <label><input type="checkbox" id="pm-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="pm-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FANNO FLOW -->
+    <section id="panel-fanno" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Fanno Flow Inputs</span></div>
+          <div class="field">
+            <label for="fanno-mach">Inlet Mach Number (M₁)</label>
+            <input id="fanno-mach" type="number" step="any" value="0.3" />
+          </div>
+          <div class="field">
+            <label for="fanno-gamma">Specific Heat Ratio (γ)</label>
+            <input id="fanno-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <div class="field">
+            <label for="fanno-fld">Optional Duct Friction Parameter (4fL/D)</label>
+            <input id="fanno-fld" type="number" step="any" value="2.0" placeholder="Leave blank for sonic ref only" />
+          </div>
+          <button class="btn-primary" id="fanno-run">Calculate Fanno Flow</button>
+          <div class="presets">
+            <button class="preset-btn" data-fanno="0.3,1.4,2.0">Subsonic (M₁=0.3)</button>
+            <button class="preset-btn" data-fanno="0.3,1.4,6.0">Choked (4fL/D=6)</button>
+            <button class="preset-btn" data-fanno="2.0,1.4,0.15">Supersonic (M₁=2)</button>
+            <button class="preset-btn" data-fanno="1.0,1.4,">Sonic (M₁=1)</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="fanno-results-card">
+            <div class="card-title"><span>Fanno Flow Results</span></div>
+            <div id="fanno-alert" class="alert"></div>
+            <div id="fanno-metrics" class="metrics-grid"></div>
+            <div id="fanno-sub"></div>
+            <div id="fanno-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Fanno Flow Curves vs Mach</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="fanno-series"></select></label>
+              <label><input type="checkbox" id="fanno-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="fanno-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RAYLEIGH FLOW -->
+    <section id="panel-rayleigh" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Rayleigh Flow Inputs</span></div>
+          <div class="field">
+            <label for="ray-mach">Inlet Mach Number (M₁)</label>
+            <input id="ray-mach" type="number" step="any" value="0.3" />
+          </div>
+          <div class="field">
+            <label for="ray-gamma">Specific Heat Ratio (γ)</label>
+            <input id="ray-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <div class="field">
+            <label for="ray-t0ratio">Optional Heating Ratio (T₀₂/T₀₁)</label>
+            <input id="ray-t0ratio" type="number" step="any" value="1.5" placeholder="Leave blank for sonic ref only" />
+          </div>
+          <button class="btn-primary" id="ray-run">Calculate Rayleigh Flow</button>
+          <div class="presets">
+            <button class="preset-btn" data-ray="0.3,1.4,1.5">Sub. Heat (1.5)</button>
+            <button class="preset-btn" data-ray="0.3,1.4,3.2">Choked (3.2)</button>
+            <button class="preset-btn" data-ray="0.845,1.4,">Peak T/T* (0.845)</button>
+            <button class="preset-btn" data-ray="2.0,1.4,1.15">Sup. Heat (1.15)</button>
+            <button class="preset-btn" data-ray="2.0,1.4,0.6">Cool Limit (0.6)</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="ray-results-card">
+            <div class="card-title"><span>Rayleigh Flow Results</span></div>
+            <div id="ray-alert" class="alert"></div>
+            <div id="ray-metrics" class="metrics-grid"></div>
+            <div id="ray-sub"></div>
+            <div id="ray-meta" class="meta-foot"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Rayleigh Flow Curves vs Mach</span></div>
+            <div class="chart-controls">
+              <label>Y-Axis: <select id="ray-series"></select></label>
+              <label><input type="checkbox" id="ray-log" /> Log Y-axis</label>
+            </div>
+            <div class="chart-wrap" id="ray-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  <section id="panel-nozzle" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>C-D Nozzle (De Laval) Inputs</span></div>
+          <div class="field">
+            <label for="noz-ar">Area Ratio (A&#8337; / A<sub>t</sub>)</label>
+            <input id="noz-ar" type="number" step="any" value="2.0" />
+          </div>
+          <div class="field">
+            <label for="noz-pb">Back Pressure Ratio (P<sub>b</sub> / P<sub>0</sub>)</label>
+            <input id="noz-pb" type="number" step="any" value="0.70" />
+          </div>
+          <div class="field">
+            <label for="noz-gamma">Specific Heat Ratio (&gamma;)</label>
+            <input id="noz-gamma" type="number" step="any" value="1.4" />
+          </div>
+          <button class="btn-primary" id="noz-run">Calculate C-D Nozzle</button>
+          <div class="presets">
+            <button class="preset-btn" data-noz="2.0,0.97,1.4">Subsonic (0.97)</button>
+            <button class="preset-btn" data-noz="2.0,0.70,1.4">Internal Shock (0.70)</button>
+            <button class="preset-btn" data-noz="2.0,0.0939,1.4">Design (0.094)</button>
+            <button class="preset-btn" data-noz="2.0,0.04,1.4">Under-Exp (0.04)</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="noz-results-card">
+          <div class="card-title"><span>C-D Nozzle Results</span></div>
+          <div id="noz-alert" class="alert"></div>
+          <div id="noz-metrics" class="metrics-grid"></div>
+          <div id="noz-sub"></div>
+          <div id="noz-meta" class="meta-foot"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Axial Nozzle Profiles vs x/L</span></div>
+          <div class="chart-controls">
+            <label>Y-Axis: <select id="noz-series"></select></label>
+            <label><input type="checkbox" id="noz-log" /> Log Y-axis</label>
+          </div>
+          <div class="chart-wrap" id="noz-chart"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section id="panel-rocket" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Rocket Propulsion Inputs</span></div>
+          <div class="field">
+            <label for="roc-pc">Chamber Pressure P<sub>c</sub> (MPa)</label>
+            <input id="roc-pc" type="number" step="any" value="7.0" />
+          </div>
+          <div class="field">
+            <label for="roc-tc">Chamber Temperature T<sub>c</sub> (K)</label>
+            <input id="roc-tc" type="number" step="any" value="3500" />
+          </div>
+          <div class="field">
+            <label for="roc-at">Throat Area A<sub>t</sub> (m&sup2;)</label>
+            <input id="roc-at" type="number" step="any" value="0.05" />
+          </div>
+          <div class="field">
+            <label for="roc-ar">Expansion Ratio (&epsilon; = A<sub>e</sub> / A<sub>t</sub>)</label>
+            <input id="roc-ar" type="number" step="any" value="15.0" />
+          </div>
+          <div class="field">
+            <label for="roc-gamma">Specific Heat Ratio (&gamma;)</label>
+            <input id="roc-gamma" type="number" step="any" value="1.2" />
+          </div>
+          <div class="field">
+            <label for="roc-mm">Exhaust Molar Mass (g/mol)</label>
+            <input id="roc-mm" type="number" step="any" value="22.0" />
+          </div>
+          <div class="field">
+            <label for="roc-alt">Altitude (m) &mdash; &gt;86000 for Vacuum</label>
+            <input id="roc-alt" type="number" step="any" value="0" />
+          </div>
+          <button class="btn-primary" id="roc-run">Calculate Rocket Performance</button>
+          <div class="presets">
+            <button class="preset-btn" data-roc="9.7,3670,0.045,16,1.22,23.3,0">Merlin-like (SL)</button>
+            <button class="preset-btn" data-roc="5.85,3250,0.08,13.9,1.23,24.0,0">Vikas-like (SL)</button>
+            <button class="preset-btn" data-roc="6.0,3400,0.04,60,1.2,18.0,90000">Upper Stage (Vac)</button>
+            <button class="preset-btn" data-roc="5.0,3500,0.05,45,1.2,22.0,0">Sep. Risk (SL)</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="roc-results-card">
+          <div class="card-title"><span>Rocket Propulsion Results</span></div>
+          <div id="roc-alert" class="alert"></div>
+          <div id="roc-metrics" class="metrics-grid"></div>
+          <div id="roc-sub"></div>
+          <div id="roc-meta" class="meta-foot"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Thrust &amp; Isp Performance vs Altitude</span></div>
+          <div class="chart-controls">
+            <label>Y-Axis: <select id="roc-series"></select></label>
+            <label><input type="checkbox" id="roc-log" /> Log Y-axis</label>
+          </div>
+          <div class="chart-wrap" id="roc-chart"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+    <section id="panel-airfoil" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title"><span>NACA 4-Digit Airfoil &amp; Finite Wing Inputs</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0;">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>NACA 4-Digit Code</span>
+            <input id="air-naca" type="text" value="2412" maxlength="4" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Angle of Attack &alpha; (deg)</span>
+            <input id="air-alpha" type="number" step="0.5" value="5.0" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Aspect Ratio (AR)</span>
+            <input id="air-ar" type="number" step="0.5" value="8.0" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Oswald Efficiency (e)</span>
+            <input id="air-e" type="number" step="0.05" value="0.85" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Zero-Lift Drag (CD0)</span>
+            <input id="air-cd0" type="number" step="0.001" value="0.015" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Airspeed V (m/s)</span>
+            <input id="air-vel" type="number" step="1" value="60" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Wing Area S (m&sup2;)</span>
+            <input id="air-area" type="number" step="0.5" value="16" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Altitude (m)</span>
+            <input id="air-alt" type="number" step="100" value="0" style="padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.35);color:inherit;" />
+          </label>
+        </div>
+        <button class="btn-primary" id="air-run">Calculate Airfoil &amp; Wing</button>
+        <div id="air-error" style="color:#f87171;margin-top:8px;font-size:0.9rem;"></div>
+      </div>
+
+      <div class="card" id="air-results-card" style="margin-bottom:16px;">
+        <div class="card-title"><span>Airfoil &amp; Wing Results</span></div>
+        <div id="air-msg" style="margin:8px 0 12px;font-size:0.9rem;opacity:0.9;"></div>
+        <div id="air-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>NACA 4-Digit 2D Airfoil Geometry</span><div style="display:flex;gap:8px;"><button type="button" id="air-dl-dat" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">&darr; Selig .dat</button><button type="button" id="air-dl-ansys" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">&darr; ANSYS .txt</button></div></div>
+        <div id="air-shape-svg" style="width:100%;margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Aerodynamic Curves (CL vs &alpha; &amp; L/D vs &alpha;)</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:12px;">
+          <div id="air-chart-cl" style="width:100%;min-height:280px;"></div>
+          <div id="air-chart-ld" style="width:100%;min-height:280px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-performance" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Aircraft Performance Inputs</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="perf-preset-prop" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">Cessna 172 (Prop)</button>
+            <button type="button" id="perf-preset-jet" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">Business Jet (Jet)</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0 14px;">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Propulsion Type</span>
+            <select id="perf-ptype" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;">
+              <option value="prop" selected>Propeller (Piston/Turboprop)</option>
+              <option value="jet">Jet / Turbofan</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Aircraft Mass (kg)</span>
+            <input id="perf-mass" type="number" step="10" value="1150" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Wing Area S (m&sup2;)</span>
+            <input id="perf-s" type="number" step="0.1" value="16.2" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Aspect Ratio (AR)</span>
+            <input id="perf-ar" type="number" step="0.1" value="7.4" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Oswald Efficiency (e)</span>
+            <input id="perf-e" type="number" step="0.01" value="0.80" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Zero-Lift Drag (CD0)</span>
+            <input id="perf-cd0" type="number" step="0.001" value="0.025" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Max Lift Coeff (CL_max)</span>
+            <input id="perf-clmax" type="number" step="0.05" value="1.6" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Airspeed V (m/s)</span>
+            <input id="perf-v" type="number" step="1" value="55" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Altitude (m)</span>
+            <input id="perf-alt" type="number" step="100" value="1500" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Fuel Mass (kg)</span>
+            <input id="perf-fuel" type="number" step="10" value="150" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label id="perf-prop-pavail-wrap" style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Shaft Power Avail (kW)</span>
+            <input id="perf-pavail" type="number" step="5" value="120" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label id="perf-prop-eta-wrap" style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Prop Efficiency (&eta;)</span>
+            <input id="perf-eta" type="number" step="0.01" value="0.80" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label id="perf-jet-tavail-wrap" style="display:none;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Thrust Available (N)</span>
+            <input id="perf-tavail" type="number" step="200" value="15000" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span id="perf-sfc-label">BSFC (kg/(kW&middot;hr))</span>
+            <input id="perf-sfc" type="number" step="0.01" value="0.28" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+        </div>
+        <button type="button" class="btn-primary" id="perf-run" style="width:100%;">Calculate Aircraft Performance</button>
+        <div id="perf-error" style="color:#f87171;margin-top:8px;font-size:0.9rem;"></div>
+      </div>
+
+      <div class="card" id="perf-results-card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Aircraft Performance Results</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="perf-dl-json" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">&darr; JSON</button>
+            <button type="button" id="perf-dl-csv" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">&darr; Curve CSV</button>
+          </div>
+        </div>
+        <div id="perf-msg" style="margin:8px 0 12px;font-size:0.9rem;opacity:0.92;"></div>
+        <div id="perf-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Performance Curves (Power/Thrust &amp; Rate of Climb vs Airspeed)</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px;">
+          <div id="perf-chart-tp"></div>
+          <div id="perf-chart-rc"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-jet" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Turbofan / Jet Propulsion Inputs (Brayton Cycle)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="jet-preset-fan" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">Airliner Turbofan</button>
+            <button type="button" id="jet-preset-tjet" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">Supersonic Turbojet</button>
+            <button type="button" id="jet-preset-ideal" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">Ideal Cycle (&eta;=1)</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0 12px;">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Engine Type</span>
+            <select id="jet-etype" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;">
+              <option value="turbofan" selected>Separate-Exhaust Turbofan</option>
+              <option value="turbojet">Turbojet (Single Stream)</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Altitude (m)</span>
+            <input id="jet-alt" type="number" step="500" value="10000" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Flight Mach (M)</span>
+            <input id="jet-mach" type="number" step="0.05" value="0.80" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Total Air Flow (kg/s)</span>
+            <input id="jet-mdot" type="number" step="10" value="300" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Compressor OPR (Pt3/Pt2)</span>
+            <input id="jet-opr" type="number" step="1" value="30" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Turbine Inlet Temp Tt4 (K)</span>
+            <input id="jet-tit" type="number" step="25" value="1550" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label id="jet-bpr-wrap" style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Bypass Ratio (BPR)</span>
+            <input id="jet-bpr" type="number" step="0.5" value="6.0" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+          <label id="jet-fpr-wrap" style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Fan Pressure Ratio (FPR)</span>
+            <input id="jet-fpr" type="number" step="0.05" value="1.65" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+          </label>
+        </div>
+
+        <details style="margin:0 0 14px;padding:10px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.28);">
+          <summary style="cursor:pointer;font-size:0.86rem;font-weight:600;opacity:0.9;">Component Efficiencies &amp; Fuel Properties (Real Cycle Settings)</summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Fuel Heating Value (MJ/kg)</span>
+              <input id="jet-qr" type="number" step="0.5" value="43.0" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Diffuser Eff (&eta;_d)</span>
+              <input id="jet-ed" type="number" step="0.01" value="0.95" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Compressor Eff (&eta;_c)</span>
+              <input id="jet-ec" type="number" step="0.01" value="0.88" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Fan Eff (&eta;_f)</span>
+              <input id="jet-ef" type="number" step="0.01" value="0.89" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Burner Eff (&eta;_b)</span>
+              <input id="jet-eb" type="number" step="0.01" value="0.98" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Burner PR (&pi;_b)</span>
+              <input id="jet-pb" type="number" step="0.01" value="0.96" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Turbine Eff (&eta;_t)</span>
+              <input id="jet-et" type="number" step="0.01" value="0.90" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Nozzle Eff (&eta;_n)</span>
+              <input id="jet-en" type="number" step="0.01" value="0.97" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.8rem;">
+              <span>Mech Eff (&eta;_m)</span>
+              <input id="jet-em" type="number" step="0.01" value="0.99" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;" />
+            </label>
+          </div>
+        </details>
+
+        <button type="button" class="btn-primary" id="jet-run" style="width:100%;">Calculate Jet Propulsion Cycle</button>
+        <div id="jet-error" style="color:#f87171;margin-top:8px;font-size:0.9rem;"></div>
+      </div>
+
+      <div class="card" id="jet-results-card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Cycle Performance Results</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="jet-dl-json" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">&darr; JSON</button>
+            <button type="button" id="jet-dl-csv" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">&darr; Curves CSV</button>
+          </div>
+        </div>
+        <div id="jet-msg" style="margin:8px 0 12px;font-size:0.9rem;opacity:0.92;"></div>
+        <div id="jet-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title"><span>Station-by-Station Thermodynamic State (T<sub>0</sub> &amp; P<sub>0</sub>)</span></div>
+        <div style="overflow-x:auto;margin-top:10px;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(148,163,184,0.3);text-align:left;">
+                <th style="padding:8px;">Station</th>
+                <th style="padding:8px;">Component</th>
+                <th style="padding:8px;">Temp (K)</th>
+                <th style="padding:8px;">Pressure (kPa)</th>
+                <th style="padding:8px;">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="jet-stations-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Parametric Trade-Off Curves (Specific Thrust &amp; TSFC)</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px;">
+          <div id="jet-chart-opr"></div>
+          <div id="jet-chart-sec"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-stability" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Longitudinal Static Stability &amp; Trim Inputs (Nelson / Anderson)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="stab-preset-c172" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">Cessna 172</button>
+            <button type="button" id="stab-preset-airliner" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">A320 Airliner</button>
+            <button type="button" id="stab-preset-f16" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">F-16 (Unstable FBW)</button>
+            <button type="button" id="stab-preset-uav" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.8rem;">High-AR UAV</button>
+          </div>
+        </div>
+
+        <form id="stab-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:12px;">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>CG Location (x_cg / MAC)</span>
+            <input id="stab-xcg" type="number" step="0.01" min="0" max="1" value="0.28" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Wing-Body AC (x_ac / MAC)</span>
+            <input id="stab-xac" type="number" step="0.01" min="0" max="1" value="0.25" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Wing-Body C_Lα (/rad)</span>
+            <input id="stab-clwb" type="number" step="0.1" min="0.5" max="10" value="4.8" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Tail C_Lα,t (/rad)</span>
+            <input id="stab-clt" type="number" step="0.1" min="0.5" max="10" value="3.5" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Tail Volume Ratio (V_H)</span>
+            <input id="stab-vh" type="number" step="0.01" min="0.05" max="3" value="0.55" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Tail Area Ratio (S_t / S)</span>
+            <input id="stab-st" type="number" step="0.01" min="0.02" max="1" value="0.20" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Tail Efficiency (η_t)</span>
+            <input id="stab-etat" type="number" step="0.01" min="0.1" max="1.5" value="0.90" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Downwash (dε / dα)</span>
+            <input id="stab-deps" type="number" step="0.01" min="0" max="0.95" value="0.35" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Wing-Body C_m,ac</span>
+            <input id="stab-cmac" type="number" step="0.01" min="-1" max="1" value="-0.05" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Tail Incidence i_t (deg)</span>
+            <input id="stab-it" type="number" step="0.1" min="-20" max="20" value="-2.5" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Elevator Eff. (τ_e)</span>
+            <input id="stab-taue" type="number" step="0.01" min="0.05" max="1" value="0.50" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.85rem;">
+            <span>Target Cruise C_L</span>
+            <input id="stab-cl" type="number" step="0.05" min="-0.5" max="3" value="0.45" style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;">
+          </label>
+          <div style="grid-column:1 / -1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px;">
+            <button type="submit" style="padding:9px 18px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">Compute Stability &amp; Trim</button>
+            <button type="button" id="stab-dl-json" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.85rem;">Export JSON</button>
+            <button type="button" id="stab-dl-csv" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.45);color:inherit;cursor:pointer;font-size:0.85rem;">Export Curves CSV</button>
+            <span id="stab-error" style="color:#f87171;font-size:0.85rem;"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Stability Summary &amp; Trim Solution</span>
+          <span id="stab-badge" style="padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:700;background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid rgba(74,222,128,0.4);">Ready</span>
+        </div>
+        <div id="stab-note" style="font-size:0.88rem;opacity:0.9;margin:8px 0 12px 0;line-height:1.45;"></div>
+        <div id="stab-mac-bar" style="margin:10px 0 14px 0;"></div>
+        <div id="stab-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title"><span>Component Contribution Breakdown</span></div>
+        <div style="overflow-x:auto;margin-top:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(148,163,184,0.28);text-align:left;">
+                <th style="padding:8px;">Component</th>
+                <th style="padding:8px;">C_m,0</th>
+                <th style="padding:8px;">C_mα (/rad)</th>
+                <th style="padding:8px;">C_Lα (/rad)</th>
+                <th style="padding:8px;">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="stab-comp-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Stability &amp; Trim Curves</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:10px;">
+          <div id="stab-chart-cm"></div>
+          <div id="stab-chart-cg"></div>
+          <div id="stab-chart-trim"></div>
+        </div>
+      </div>
+    </section>
+
+
+
+
+</main>
+
+  <script>
+    // --- STATE CACHES (USED BY CHARTS & EXPORT BUTTONS) ---
+    let lastIsaResult = null, isaCurveCache = null;
+    let lastIsoResult = null, isoCurveCache = null;
+    let lastNsResult = null, nsCurveCache = null;
+    let lastObqResult = null, obqCurveCache = null;
+    let lastPmResult = null, pmCurveCache = null;
+    let lastFannoResult = null, fannoCurveCache = null;
+    let lastRayResult = null, rayCurveCache = null;
+
+    // --- UTILITIES ---
+    function fmt(val) {
+      if (val === null || val === undefined) return "—";
+      if (typeof val === "boolean") return val ? "Yes" : "No";
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) return String(val);
+        const abs = Math.abs(val);
+        if (abs !== 0 && (abs < 1e-4 || abs >= 1e6)) return val.toExponential(4);
+        return Number(val.toPrecision(6)).toString();
+      }
+      return String(val);
+    }
+
+    function prettyKey(k) {
+      return k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function showAlert(id, msg, type = "warn") {
+      const el = document.getElementById(id);
+      if (!msg) {
+        el.className = "alert";
+        el.textContent = "";
+        return;
+      }
+      el.className = `alert show ${type}`;
+      el.textContent = msg;
+    }
+
+    function renderMetrics(containerId, obj, skipKeys = []) {
+      const el = document.getElementById(containerId);
+      const skip = new Set([
+        "integrity_badge", "reference", "assumptions", "message",
+        "weak_solution", "strong_solution", "duct_analysis", "heat_analysis",
+        ...skipKeys
+      ]);
+      const items = [];
+      for (const [k, v] of Object.entries(obj || {})) {
+        if (skip.has(k) || (v && typeof v === "object")) continue;
+        items.push(`
+          <div class="metric">
+            <div class="metric-label">${prettyKey(k)}</div>
+            <div class="metric-val">${fmt(v)}</div>
+          </div>
+        `);
+      }
+      el.innerHTML = items.join("");
+    }
+
+    function renderMeta(metaId, obj) {
+      const el = document.getElementById(metaId);
+      const parts = [];
+      if (obj.integrity_badge) parts.push(`<strong>[${obj.integrity_badge}]</strong>`);
+      if (obj.assumptions) parts.push(obj.assumptions);
+      if (obj.reference) parts.push(`<em>Ref: ${obj.reference}</em>`);
+      el.innerHTML = parts.join(" &middot; ");
+    }
+
+    function renderSubBlock(containerId, title, obj) {
+      const el = document.getElementById(containerId);
+      if (!obj) { el.innerHTML = ""; return; }
+      let html = `<div class="sub-heading">${title}</div><div class="metrics-grid">`;
+      for (const [k, v] of Object.entries(obj)) {
+        if (k === "message" || (v && typeof v === "object")) continue;
+        html += `
+          <div class="metric">
+            <div class="metric-label">${prettyKey(k)}</div>
+            <div class="metric-val">${fmt(v)}</div>
+          </div>`;
+      }
+      html += `</div>`;
+      el.innerHTML = html;
+    }
+
+    async function apiGet(url) {
+      const res = await fetch(url);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = typeof data.detail === "string"
+          ? data.detail
+          : Array.isArray(data.detail)
+            ? data.detail.map((d) => d.msg).join("; ")
+            : `HTTP ${res.status} error`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    // --- DEPENDENCY-FREE INTERACTIVE SVG CHART ENGINE ---
+    function populateSeriesSelect(selectId, curveObj, xKey, preferredKeys = []) {
+      const sel = document.getElementById(selectId);
+      const current = sel.value;
+      const numericArrayKeys = Object.keys(curveObj).filter((k) => {
+        if (k === xKey || !Array.isArray(curveObj[k])) return false;
+        return curveObj[k].some((v) => typeof v === "number" && Number.isFinite(v));
+      });
+      sel.innerHTML = "";
+      for (const k of numericArrayKeys) {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = prettyKey(k);
+        sel.appendChild(opt);
+      }
+      if (current && numericArrayKeys.includes(current)) {
+        sel.value = current;
+      } else {
+        const pick = preferredKeys.find((k) => numericArrayKeys.includes(k)) || numericArrayKeys[0] || "";
+        sel.value = pick;
+      }
+      return sel.value;
+    }
+
+    function renderSvgChart({ containerId, xArr, yArr, xLabel, yLabel, logY = false, markers = [] }) {
+      const wrap = document.getElementById(containerId);
+      if (!xArr || !yArr || !xArr.length) {
+        wrap.innerHTML = `<div style="padding:20px;color:#94a3b8;font-size:0.85rem;">No curve data available.</div>`;
+        return;
+      }
+      const pts = [];
+      for (let i = 0; i < Math.min(xArr.length, yArr.length); i++) {
+        const x = xArr[i], y = yArr[i];
+        if (typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y)) {
+          if (logY && y <= 0) continue;
+          pts.push({ x, y });
+        }
+      }
+      if (pts.length < 2) {
+        wrap.innerHTML = `<div style="padding:20px;color:#94a3b8;font-size:0.85rem;">Not enough valid points for current axis mode.</div>`;
+        return;
+      }
+
+      const W = 760, H = 310;
+      const pad = { l: 68, r: 22, t: 18, b: 44 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => (logY ? Math.log10(p.y) : p.y));
+      let xMin = Math.min(...xs), xMax = Math.max(...xs);
+      let yMin = Math.min(...ys), yMax = Math.max(...ys);
+      if (xMax === xMin) xMax = xMin + 1;
+      if (yMax === yMin) { yMax = yMin + 1; yMin = yMin - 1; }
+      const yMargin = (yMax - yMin) * 0.06;
+      yMin -= yMargin; yMax += yMargin;
+
+      const sx = (x) => pad.l + ((x - xMin) / (xMax - xMin)) * plotW;
+      const sy = (yRaw) => {
+        const yVal = logY ? Math.log10(yRaw) : yRaw;
+        return pad.t + plotH - ((yVal - yMin) / (yMax - yMin)) * plotH;
+      };
+
+      const polyPoints = pts.map((p) => `${sx(p.x).toFixed(2)},${sy(p.y).toFixed(2)}`).join(" ");
+
+      let gridSvg = "";
+      for (let i = 0; i <= 5; i++) {
+        const gx = pad.l + (plotW * i) / 5;
+        const xTick = xMin + ((xMax - xMin) * i) / 5;
+        gridSvg += `<line x1="${gx}" y1="${pad.t}" x2="${gx}" y2="${pad.t + plotH}" stroke="#1e293b" stroke-width="1"/>`;
+        gridSvg += `<text x="${gx}" y="${H - 22}" fill="#94a3b8" font-size="11" text-anchor="middle">${fmt(xTick)}</text>`;
+      }
+      for (let i = 0; i <= 4; i++) {
+        const gy = pad.t + (plotH * i) / 4;
+        const yTickVal = yMax - ((yMax - yMin) * i) / 4;
+        const yLabelNum = logY ? Math.pow(10, yTickVal) : yTickVal;
+        gridSvg += `<line x1="${pad.l}" y1="${gy}" x2="${pad.l + plotW}" y2="${gy}" stroke="#1e293b" stroke-width="1"/>`;
+        gridSvg += `<text x="${pad.l - 8}" y="${gy + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${fmt(yLabelNum)}</text>`;
+      }
+
+      let markerSvg = "";
+      for (const m of markers) {
+        if (typeof m.x !== "number" || !Number.isFinite(m.x)) continue;
+        if (m.x < xMin || m.x > xMax) continue;
+        const mx = sx(m.x);
+        const color = m.color || "#10b981";
+        if (typeof m.y === "number" && Number.isFinite(m.y) && (!logY || m.y > 0)) {
+          const my = sy(m.y);
+          markerSvg += `<circle cx="${mx}" cy="${my}" r="5.5" fill="${color}" stroke="#0b1120" stroke-width="1.5"/>`;
+          markerSvg += `<text x="${Math.min(mx + 8, W - 90)}" y="${Math.max(my - 8, 22)}" fill="${color}" font-size="11" font-weight="700">${m.label || ""}</text>`;
+        } else {
+          markerSvg += `<line x1="${mx}" y1="${pad.t}" x2="${mx}" y2="${pad.t + plotH}" stroke="${color}" stroke-dasharray="4 4" stroke-width="1.4"/>`;
+          markerSvg += `<text x="${Math.min(mx + 6, W - 90)}" y="${pad.t + 14}" fill="${color}" font-size="11" font-weight="700">${m.label || ""}</text>`;
+        }
+      }
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          ${gridSvg}
+          <rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="none" stroke="#334155" stroke-width="1.2"/>
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${polyPoints}"/>
+          ${markerSvg}
+          <line class="hover-line" x1="0" y1="${pad.t}" x2="0" y2="${pad.t + plotH}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" style="display:none"/>
+          <circle class="hover-dot" cx="0" cy="0" r="4.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="2" style="display:none"/>
+          <text x="${pad.l + plotW / 2}" y="${H - 5}" fill="#cbd5e1" font-size="12" font-weight="600" text-anchor="middle">${xLabel}</text>
+          <text x="15" y="${pad.t + plotH / 2}" fill="#cbd5e1" font-size="12" font-weight="600" text-anchor="middle" transform="rotate(-90 15 ${pad.t + plotH / 2})">${yLabel}${logY ? " (log)" : ""}</text>
+        </svg>
+        <div class="tooltip"></div>
+      `;
+
+      const svg = wrap.querySelector("svg");
+      const hoverLine = wrap.querySelector(".hover-line");
+      const hoverDot = wrap.querySelector(".hover-dot");
+      const tip = wrap.querySelector(".tooltip");
+
+      svg.addEventListener("mousemove", (e) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((e.clientX - rect.left) / rect.width) * W;
+        const svgY = ((e.clientY - rect.top) / rect.height) * H;
+        if (svgX < pad.l || svgX > pad.l + plotW || svgY < pad.t || svgY > pad.t + plotH) {
+          hoverLine.style.display = "none";
+          hoverDot.style.display = "none";
+          tip.style.display = "none";
+          return;
+        }
+        let best = pts[0], bestDist = Infinity;
+        for (const p of pts) {
+          const dx = sx(p.x) - svgX;
+          const dy = sy(p.y) - svgY;
+          const d = dx * dx + dy * dy * 0.25;
+          if (d < bestDist) { bestDist = d; best = p; }
+        }
+        const bx = sx(best.x), by = sy(best.y);
+        hoverLine.setAttribute("x1", bx);
+        hoverLine.setAttribute("x2", bx);
+        hoverLine.style.display = "block";
+        hoverDot.setAttribute("cx", bx);
+        hoverDot.setAttribute("cy", by);
+        hoverDot.style.display = "block";
+        tip.style.display = "block";
+        tip.innerHTML = `${xLabel}: <strong>${fmt(best.x)}</strong><br>${yLabel}: <strong>${fmt(best.y)}</strong>`;
+        const leftPx = Math.min(e.clientX - rect.left + 14, rect.width - 170);
+        const topPx = Math.max(e.clientY - rect.top - 48, 8);
+        tip.style.left = `${leftPx}px`;
+        tip.style.top = `${topPx}px`;
+      });
+
+      svg.addEventListener("mouseleave", () => {
+        hoverLine.style.display = "none";
+        hoverDot.style.display = "none";
+        tip.style.display = "none";
+      });
+    }
+
+    // --- TAB ROUTING ---
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+    const tabLoaded = { isa: false, iso: false, ns: false, obq: false, pm: false, fanno: false, rayleigh: false };
+
+    function activateTab(tab) {
+      tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      panels.forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
+      if (!tabLoaded[tab]) {
+        tabLoaded[tab] = true;
+        if (tab === "isa") runIsa();
+        if (tab === "iso") runIso();
+        if (tab === "ns") runNs();
+        if (tab === "obq") runObq();
+        if (tab === "pm") runPm();
+        if (tab === "fanno") runFanno();
+        if (tab === "rayleigh") runRayleigh();
+        if (tab === "nozzle") runNozzle();
+        if (tab === "rocket") runRocket();
+      if (tab === "airfoil") runAirfoil();
+      }
+    }
+    tabBtns.forEach((b) => b.addEventListener("click", () => activateTab(b.dataset.tab)));
+
+    // --- 1. ISA 1976 ---
+    function drawIsaChart() {
+      if (!isaCurveCache) return;
+      const yKey = document.getElementById("isa-series").value;
+      const logY = document.getElementById("isa-log").checked;
+      const markers = lastIsaResult ? [{
+        x: lastIsaResult.altitude_geometric_m,
+        y: lastIsaResult[yKey],
+        label: `h=${fmt(lastIsaResult.altitude_geometric_m)}m`,
+        color: "#10b981"
+      }] : [];
+      renderSvgChart({
+        containerId: "isa-chart",
+        xArr: isaCurveCache.altitude_m,
+        yArr: isaCurveCache[yKey],
+        xLabel: "Altitude (m)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runIsa() {
+      showAlert("isa-alert", "");
+      const alt = document.getElementById("isa-alt").value;
+      const unit = document.getElementById("isa-unit").value;
+      try {
+        lastIsaResult = await apiGet(`/api/v1/atmosphere?altitude=${encodeURIComponent(alt)}&unit=${encodeURIComponent(unit)}`);
+        renderMetrics("isa-metrics", lastIsaResult);
+        renderMeta("isa-meta", lastIsaResult);
+        if (!isaCurveCache) {
+          isaCurveCache = await apiGet("/api/v1/curves/atmosphere?max_alt_m=86000&points=87");
+          populateSeriesSelect("isa-series", isaCurveCache, "altitude_m", ["temperature_K", "pressure_Pa", "density_kg_m3"]);
+        }
+        drawIsaChart();
+      } catch (e) {
+        showAlert("isa-alert", e.message, "error");
+      }
+    }
+
+    // --- 2. ISENTROPIC ---
+    function drawIsoChart() {
+      if (!isoCurveCache) return;
+      const yKey = document.getElementById("iso-series").value;
+      const logY = document.getElementById("iso-log").checked;
+      const markers = lastIsoResult ? [{
+        x: lastIsoResult.mach,
+        y: lastIsoResult[yKey],
+        label: `M=${fmt(lastIsoResult.mach)}`,
+        color: "#10b981"
+      }] : [];
+      renderSvgChart({
+        containerId: "iso-chart",
+        xArr: isoCurveCache.mach,
+        yArr: isoCurveCache[yKey],
+        xLabel: "Mach Number (M)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runIso() {
+      showAlert("iso-alert", "");
+      const m = document.getElementById("iso-mach").value;
+      const g = document.getElementById("iso-gamma").value;
+      try {
+        lastIsoResult = await apiGet(`/api/v1/isentropic?mach=${encodeURIComponent(m)}&gamma=${encodeURIComponent(g)}`);
+        renderMetrics("iso-metrics", lastIsoResult);
+        renderMeta("iso-meta", lastIsoResult);
+        const maxM = Math.max(5, Number(m) + 1);
+        isoCurveCache = await apiGet(`/api/v1/curves/isentropic?gamma=${encodeURIComponent(g)}&max_mach=${maxM}&points=101`);
+        populateSeriesSelect("iso-series", isoCurveCache, "mach", ["p_over_p0", "t_over_t0", "area_ratio_A_over_Astar"]);
+        drawIsoChart();
+      } catch (e) {
+        showAlert("iso-alert", e.message, "error");
+      }
+    }
+
+    // --- 3. NORMAL SHOCK ---
+    function drawNsChart() {
+      if (!nsCurveCache) return;
+      const yKey = document.getElementById("ns-series").value;
+      const logY = document.getElementById("ns-log").checked;
+      const markers = lastNsResult ? [{
+        x: lastNsResult.mach1,
+        y: lastNsResult[yKey],
+        label: `M₁=${fmt(lastNsResult.mach1)}`,
+        color: "#10b981"
+      }] : [];
+      renderSvgChart({
+        containerId: "ns-chart",
+        xArr: nsCurveCache.mach1,
+        yArr: nsCurveCache[yKey],
+        xLabel: "Upstream Mach (M₁)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runNs() {
+      showAlert("ns-alert", "");
+      const m1 = document.getElementById("ns-mach1").value;
+      const g = document.getElementById("ns-gamma").value;
+      try {
+        lastNsResult = await apiGet(`/api/v1/normal-shock?mach1=${encodeURIComponent(m1)}&gamma=${encodeURIComponent(g)}`);
+        renderMetrics("ns-metrics", lastNsResult);
+        renderMeta("ns-meta", lastNsResult);
+        const maxM = Math.max(5, Number(m1) + 1);
+        nsCurveCache = await apiGet(`/api/v1/curves/normal-shock?gamma=${encodeURIComponent(g)}&max_mach1=${maxM}&points=81`);
+        populateSeriesSelect("ns-series", nsCurveCache, "mach1", ["p2_over_p1", "mach2", "p02_over_p01"]);
+        drawNsChart();
+      } catch (e) {
+        showAlert("ns-alert", e.message, "error");
+      }
+    }
+
+    // --- 4. OBLIQUE SHOCK ---
+    function drawObqChart() {
+      if (!obqCurveCache) return;
+      const yKey = document.getElementById("obq-series").value;
+      const logY = document.getElementById("obq-log").checked;
+      const markers = [];
+      if (lastObqResult && lastObqResult.attached) {
+        if (lastObqResult.weak_solution) {
+          markers.push({
+            x: lastObqResult.theta_deg ?? Number(document.getElementById("obq-theta").value),
+            y: yKey === "beta_deg" ? lastObqResult.weak_solution.beta_deg : undefined,
+            label: `Weak β=${fmt(lastObqResult.weak_solution.beta_deg)}°`,
+            color: "#10b981"
+          });
+        }
+        if (lastObqResult.strong_solution) {
+          markers.push({
+            x: lastObqResult.theta_deg ?? Number(document.getElementById("obq-theta").value),
+            y: yKey === "beta_deg" ? lastObqResult.strong_solution.beta_deg : undefined,
+            label: `Strong β=${fmt(lastObqResult.strong_solution.beta_deg)}°`,
+            color: "#f59e0b"
+          });
+        }
+      }
+      renderSvgChart({
+        containerId: "obq-chart",
+        xArr: obqCurveCache.theta_deg,
+        yArr: obqCurveCache[yKey],
+        xLabel: "Deflection Angle θ (deg)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runObq() {
+      showAlert("obq-alert", "");
+      const m1 = document.getElementById("obq-mach1").value;
+      const th = document.getElementById("obq-theta").value;
+      const g = document.getElementById("obq-gamma").value;
+      try {
+        lastObqResult = await apiGet(`/api/v1/oblique-shock?mach1=${encodeURIComponent(m1)}&theta_deg=${encodeURIComponent(th)}&gamma=${encodeURIComponent(g)}`);
+        renderMetrics("obq-metrics", lastObqResult);
+        renderMeta("obq-meta", lastObqResult);
+        const branchEl = document.getElementById("obq-branches");
+        if (!lastObqResult.attached) {
+          showAlert("obq-alert", lastObqResult.message || "Detached bow shock: deflection exceeds θmax.", "warn");
+          branchEl.innerHTML = "";
+        } else {
+          let html = "";
+          if (lastObqResult.weak_solution) {
+            html += `<div class="sub-heading">Weak Shock Solution</div><div class="metrics-grid">` +
+              Object.entries(lastObqResult.weak_solution).map(([k, v]) =>
+                `<div class="metric"><div class="metric-label">${prettyKey(k)}</div><div class="metric-val">${fmt(v)}</div></div>`
+              ).join("") + `</div>`;
+          }
+          if (lastObqResult.strong_solution) {
+            html += `<div class="sub-heading">Strong Shock Solution</div><div class="metrics-grid">` +
+              Object.entries(lastObqResult.strong_solution).map(([k, v]) =>
+                `<div class="metric"><div class="metric-label">${prettyKey(k)}</div><div class="metric-val">${fmt(v)}</div></div>`
+              ).join("") + `</div>`;
+          }
+          branchEl.innerHTML = html;
+        }
+        obqCurveCache = await apiGet(`/api/v1/curves/oblique-polar?mach1=${encodeURIComponent(m1)}&gamma=${encodeURIComponent(g)}&points=121`);
+        populateSeriesSelect("obq-series", obqCurveCache, "theta_deg", ["beta_deg"]);
+        drawObqChart();
+      } catch (e) {
+        showAlert("obq-alert", e.message, "error");
+      }
+    }
+
+    // --- 5. PRANDTL-MEYER ---
+    function drawPmChart() {
+      if (!pmCurveCache) return;
+      const yKey = document.getElementById("pm-series").value;
+      const logY = document.getElementById("pm-log").checked;
+      const markers = (lastPmResult && lastPmResult.within_limit) ? [{
+        x: Number(document.getElementById("pm-theta").value),
+        y: lastPmResult[yKey],
+        label: `θ=${fmt(Number(document.getElementById("pm-theta").value))}°`,
+        color: "#10b981"
+      }] : [];
+      renderSvgChart({
+        containerId: "pm-chart",
+        xArr: pmCurveCache.theta_deg,
+        yArr: pmCurveCache[yKey],
+        xLabel: "Expansion Turn Angle θ (deg)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runPm() {
+      showAlert("pm-alert", "");
+      const m1 = document.getElementById("pm-mach1").value;
+      const th = document.getElementById("pm-theta").value;
+      const g = document.getElementById("pm-gamma").value;
+      try {
+        lastPmResult = await apiGet(`/api/v1/prandtl-meyer?mach1=${encodeURIComponent(m1)}&theta_deg=${encodeURIComponent(th)}&gamma=${encodeURIComponent(g)}`);
+        renderMetrics("pm-metrics", lastPmResult);
+        renderMeta("pm-meta", lastPmResult);
+        if (!lastPmResult.within_limit) {
+          showAlert("pm-alert", lastPmResult.message || "Expansion exceeds vacuum limit.", "warn");
+        }
+        pmCurveCache = await apiGet(`/api/v1/curves/prandtl-meyer?mach1=${encodeURIComponent(m1)}&gamma=${encodeURIComponent(g)}&points=101`);
+        populateSeriesSelect("pm-series", pmCurveCache, "theta_deg", ["mach2", "p2_over_p1"]);
+        drawPmChart();
+      } catch (e) {
+        showAlert("pm-alert", e.message, "error");
+      }
+    }
+
+    // --- 6. FANNO FLOW ---
+    function drawFannoChart() {
+      if (!fannoCurveCache) return;
+      const yKey = document.getElementById("fanno-series").value;
+      const logY = document.getElementById("fanno-log").checked;
+      const markers = [];
+      if (lastFannoResult) {
+        markers.push({
+          x: lastFannoResult.mach,
+          y: lastFannoResult[yKey],
+          label: `M₁=${fmt(lastFannoResult.mach)}`,
+          color: "#10b981"
+        });
+        if (lastFannoResult.duct_analysis && lastFannoResult.duct_analysis.mach2 !== null) {
+          markers.push({
+            x: lastFannoResult.duct_analysis.mach2,
+            label: `M₂=${fmt(lastFannoResult.duct_analysis.mach2)}`,
+            color: "#f59e0b"
+          });
+        }
+      }
+      renderSvgChart({
+        containerId: "fanno-chart",
+        xArr: fannoCurveCache.mach,
+        yArr: fannoCurveCache[yKey],
+        xLabel: "Mach Number (M)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runFanno() {
+      showAlert("fanno-alert", "");
+      const m = document.getElementById("fanno-mach").value;
+      const g = document.getElementById("fanno-gamma").value;
+      const fld = document.getElementById("fanno-fld").value.trim();
+      let url = `/api/v1/fanno?mach=${encodeURIComponent(m)}&gamma=${encodeURIComponent(g)}`;
+      if (fld !== "") url += `&fld_duct=${encodeURIComponent(fld)}`;
+      try {
+        lastFannoResult = await apiGet(url);
+        renderMetrics("fanno-metrics", lastFannoResult);
+        renderMeta("fanno-meta", lastFannoResult);
+        const da = lastFannoResult.duct_analysis;
+        if (da && da.message) {
+          showAlert("fanno-alert", da.message, da.choked ? "warn" : "warn");
+        }
+        if (da && da.mach2 !== null) {
+          renderSubBlock("fanno-sub", "Duct Exit State (Station 2)", da);
+        } else {
+          document.getElementById("fanno-sub").innerHTML = "";
+        }
+        const maxM = Math.max(5, Number(m) + 1);
+        fannoCurveCache = await apiGet(`/api/v1/curves/fanno?gamma=${encodeURIComponent(g)}&min_mach=0.1&max_mach=${maxM}&points=101`);
+        populateSeriesSelect("fanno-series", fannoCurveCache, "mach", ["fld_star", "p_over_pstar", "p0_over_p0star"]);
+        drawFannoChart();
+      } catch (e) {
+        showAlert("fanno-alert", e.message, "error");
+      }
+    }
+
+    // --- 7. RAYLEIGH FLOW ---
+    function drawRayChart() {
+      if (!rayCurveCache) return;
+      const yKey = document.getElementById("ray-series").value;
+      const logY = document.getElementById("ray-log").checked;
+      const markers = [];
+      if (lastRayResult) {
+        markers.push({
+          x: lastRayResult.mach,
+          y: lastRayResult[yKey],
+          label: `M₁=${fmt(lastRayResult.mach)}`,
+          color: "#10b981"
+        });
+        if (lastRayResult.heat_analysis && lastRayResult.heat_analysis.mach2 !== null) {
+          markers.push({
+            x: lastRayResult.heat_analysis.mach2,
+            label: `M₂=${fmt(lastRayResult.heat_analysis.mach2)}`,
+            color: "#f59e0b"
+          });
+        }
+        if (yKey === "t_over_tstar" && lastRayResult.t_max_mach) {
+          markers.push({
+            x: lastRayResult.t_max_mach,
+            y: lastRayResult.t_over_tstar_max,
+            label: `Tmax M=${fmt(lastRayResult.t_max_mach)}`,
+            color: "#ef4444"
+          });
+        }
+      }
+      renderSvgChart({
+        containerId: "ray-chart",
+        xArr: rayCurveCache.mach,
+        yArr: rayCurveCache[yKey],
+        xLabel: "Mach Number (M)",
+        yLabel: prettyKey(yKey),
+        logY,
+        markers
+      });
+    }
+
+    async function runRayleigh() {
+      showAlert("ray-alert", "");
+      const m = document.getElementById("ray-mach").value;
+      const g = document.getElementById("ray-gamma").value;
+      const t0r = document.getElementById("ray-t0ratio").value.trim();
+      let url = `/api/v1/rayleigh?mach=${encodeURIComponent(m)}&gamma=${encodeURIComponent(g)}`;
+      if (t0r !== "") url += `&t02_over_t01=${encodeURIComponent(t0r)}`;
+      try {
+        lastRayResult = await apiGet(url);
+        renderMetrics("ray-metrics", lastRayResult);
+        renderMeta("ray-meta", lastRayResult);
+        const ha = lastRayResult.heat_analysis;
+        if (ha && ha.message) {
+          showAlert("ray-alert", ha.message, "warn");
+        }
+        if (ha && ha.mach2 !== null) {
+          renderSubBlock("ray-sub", "Heat-Transfer Exit State (Station 2)", ha);
+        } else {
+          document.getElementById("ray-sub").innerHTML = "";
+        }
+        const maxM = Math.max(5, Number(m) + 1);
+        rayCurveCache = await apiGet(`/api/v1/curves/rayleigh?gamma=${encodeURIComponent(g)}&min_mach=0.1&max_mach=${maxM}&points=101`);
+        populateSeriesSelect("ray-series", rayCurveCache, "mach", ["t0_over_t0star", "t_over_tstar", "p_over_pstar"]);
+        drawRayChart();
+      } catch (e) {
+        showAlert("ray-alert", e.message, "error");
+      }
+    }
+
+    // --- EVENT LISTENERS ---
+    document.getElementById("isa-run").addEventListener("click", runIsa);
+    document.getElementById("isa-series").addEventListener("change", drawIsaChart);
+    document.getElementById("isa-log").addEventListener("change", drawIsaChart);
+
+    document.getElementById("iso-run").addEventListener("click", runIso);
+    document.getElementById("iso-series").addEventListener("change", drawIsoChart);
+    document.getElementById("iso-log").addEventListener("change", drawIsoChart);
+
+    document.getElementById("ns-run").addEventListener("click", runNs);
+    document.getElementById("ns-series").addEventListener("change", drawNsChart);
+    document.getElementById("ns-log").addEventListener("change", drawNsChart);
+
+    document.getElementById("obq-run").addEventListener("click", runObq);
+    document.getElementById("obq-series").addEventListener("change", drawObqChart);
+    document.getElementById("obq-log").addEventListener("change", drawObqChart);
+
+    document.getElementById("pm-run").addEventListener("click", runPm);
+    document.getElementById("pm-series").addEventListener("change", drawPmChart);
+    document.getElementById("pm-log").addEventListener("change", drawPmChart);
+
+    document.getElementById("fanno-run").addEventListener("click", runFanno);
+    document.getElementById("fanno-series").addEventListener("change", drawFannoChart);
+    document.getElementById("fanno-log").addEventListener("change", drawFannoChart);
+
+    document.getElementById("ray-run").addEventListener("click", runRayleigh);
+    document.getElementById("ray-series").addEventListener("change", drawRayChart);
+    document.getElementById("ray-log").addEventListener("change", drawRayChart);
+
+    // Preset buttons
+    document.querySelectorAll("[data-isa]").forEach((b) => b.addEventListener("click", () => {
+      const [a, u] = b.dataset.isa.split(",");
+      document.getElementById("isa-alt").value = a;
+      document.getElementById("isa-unit").value = u;
+      runIsa();
+    }));
+    document.querySelectorAll("[data-iso]").forEach((b) => b.addEventListener("click", () => {
+      const [m, g] = b.dataset.iso.split(",");
+      document.getElementById("iso-mach").value = m;
+      document.getElementById("iso-gamma").value = g;
+      runIso();
+    }));
+    document.querySelectorAll("[data-ns]").forEach((b) => b.addEventListener("click", () => {
+      const [m, g] = b.dataset.ns.split(",");
+      document.getElementById("ns-mach1").value = m;
+      document.getElementById("ns-gamma").value = g;
+      runNs();
+    }));
+    document.querySelectorAll("[data-obq]").forEach((b) => b.addEventListener("click", () => {
+      const [m, th, g] = b.dataset.obq.split(",");
+      document.getElementById("obq-mach1").value = m;
+      document.getElementById("obq-theta").value = th;
+      document.getElementById("obq-gamma").value = g;
+      runObq();
+    }));
+    document.querySelectorAll("[data-pm]").forEach((b) => b.addEventListener("click", () => {
+      const [m, th, g] = b.dataset.pm.split(",");
+      document.getElementById("pm-mach1").value = m;
+      document.getElementById("pm-theta").value = th;
+      document.getElementById("pm-gamma").value = g;
+      runPm();
+    }));
+    document.querySelectorAll("[data-fanno]").forEach((b) => b.addEventListener("click", () => {
+      const [m, g, f] = b.dataset.fanno.split(",");
+      document.getElementById("fanno-mach").value = m;
+      document.getElementById("fanno-gamma").value = g;
+      document.getElementById("fanno-fld").value = f;
+      runFanno();
+    }));
+    document.querySelectorAll("[data-ray]").forEach((b) => b.addEventListener("click", () => {
+      const [m, g, r] = b.dataset.ray.split(",");
+      document.getElementById("ray-mach").value = m;
+      document.getElementById("ray-gamma").value = g;
+      document.getElementById("ray-t0ratio").value = r;
+      runRayleigh();
+    }));
+
+    // --- EXPORT HELPERS (CSV / JSON DOWNLOAD) ---
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function objectOfArraysToCsv(obj) {
+      if (!obj || typeof obj !== "object") return "";
+      const keys = Object.keys(obj).filter((k) => Array.isArray(obj[k]));
+      if (keys.length === 0) return "";
+      const rowCount = obj[keys[0]].length;
+      const lines = [keys.join(",")];
+      for (let i = 0; i < rowCount; i++) {
+        const row = keys.map((k) => {
+          const val = obj[k][i];
+          if (val === null || val === undefined) return "";
+          const s = String(val);
+          return s.includes(",") || s.includes('"') || s.includes("\n")
+            ? `"${s.replace(/"/g, '""')}"`
+            : s;
+        });
+        lines.push(row.join(","));
+      }
+      return lines.join("\n");
+    }
+
+    function attachExportButtons(cardId, prefix, getResult, getCurve) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const titleBar = card.querySelector(".card-title");
+      if (!titleBar) return;
+
+      const wrap = document.createElement("div");
+      wrap.style.display = "inline-flex";
+      wrap.style.flexWrap = "wrap";
+      wrap.style.gap = "8px";
+      wrap.style.alignItems = "center";
+
+      const jsonBtn = document.createElement("button");
+      jsonBtn.type = "button";
+      jsonBtn.className = "preset-btn";
+      jsonBtn.textContent = "↓ JSON";
+      jsonBtn.addEventListener("click", () => {
+        const data = getResult();
+        if (!data) return;
+        downloadTextFile(
+          `AshviOriginX_${prefix}_result.json`,
+          JSON.stringify(data, null, 2),
+          "application/json"
+        );
+      });
+
+      const csvBtn = document.createElement("button");
+      csvBtn.type = "button";
+      csvBtn.className = "preset-btn";
+      csvBtn.textContent = "↓ Curve CSV";
+      csvBtn.addEventListener("click", () => {
+        const curve = getCurve();
+        if (!curve) return;
+        const csv = objectOfArraysToCsv(curve);
+        if (!csv) return;
+        downloadTextFile(
+          `AshviOriginX_${prefix}_curve.csv`,
+          csv,
+          "text/csv;charset=utf-8;"
+        );
+      });
+
+      wrap.appendChild(jsonBtn);
+      wrap.appendChild(csvBtn);
+      titleBar.appendChild(wrap);
+    }
+
+    attachExportButtons("isa-results-card", "ISA1976", () => lastIsaResult, () => isaCurveCache);
+    attachExportButtons("iso-results-card", "Isentropic", () => lastIsoResult, () => isoCurveCache);
+    attachExportButtons("ns-results-card", "NormalShock", () => lastNsResult, () => nsCurveCache);
+    attachExportButtons("obq-results-card", "ObliqueShock", () => lastObqResult, () => obqCurveCache);
+    attachExportButtons("pm-results-card", "PrandtlMeyer", () => lastPmResult, () => pmCurveCache);
+    attachExportButtons("fanno-results-card", "Fanno", () => lastFannoResult, () => fannoCurveCache);
+    attachExportButtons("ray-results-card", "Rayleigh", () => lastRayResult, () => rayCurveCache);
+
+    // --- 8. C-D NOZZLE (DE LAVAL) ---
+  let lastNozResult = null, nozCurveCache = null;
+
+  function drawNozChart() {
+    if (!nozCurveCache) return;
+    const key = document.getElementById("noz-series").value;
+    if (!key || !Array.isArray(nozCurveCache[key])) return;
+    const logY = document.getElementById("noz-log").checked;
+    renderSvgChart({
+      containerId: "noz-chart",
+      xArr: nozCurveCache.x_norm,
+      yArr: nozCurveCache[key],
+      xLabel: "Axial Position (x / L)",
+      yLabel: prettyKey(key),
+      logY,
+    });
+  }
+
+  async function runNozzle() {
+    const ar = parseFloat(document.getElementById("noz-ar").value);
+    const pb = parseFloat(document.getElementById("noz-pb").value);
+    const g = parseFloat(document.getElementById("noz-gamma").value);
+    try {
+      const data = await apiGet(`/api/v1/nozzle?area_ratio=${ar}&pb_over_p0=${pb}&gamma=${g}`);
+      lastNozResult = data;
+      showAlert("noz-alert", data.message || "", data.shock_in_nozzle ? "warn" : "info");
+      renderMetrics("noz-metrics", data, [
+        "integrity_badge",
+        "assumptions",
+        "reference",
+        "message",
+        "shock_area_over_at",
+        "shock_m1",
+        "shock_m2",
+      ]);
+      const subEl = document.getElementById("noz-sub");
+      if (data.shock_in_nozzle) {
+        renderSubBlock("noz-sub", "Internal Normal Shock State", {
+          shock_area_over_at: data.shock_area_over_at,
+          shock_m1: data.shock_m1,
+          shock_m2: data.shock_m2,
+          p0e_over_p0: data.p0e_over_p0,
+          entropy_rise_ds_over_r: data.entropy_rise_ds_over_r,
+        });
+      } else {
+        subEl.innerHTML = "";
+      }
+      renderMeta("noz-meta", data);
+
+      nozCurveCache = await apiGet(
+        `/api/v1/curves/nozzle?area_ratio=${ar}&pb_over_p0=${pb}&gamma=${g}&points=101`
+      );
+      populateSeriesSelect("noz-series", nozCurveCache, "x_norm", [
+        "mach",
+        "p_over_p0",
+        "area_over_at",
+        "p0_over_p01",
+        "t_over_t0",
+      ]);
+      drawNozChart();
+    } catch (err) {
+      showAlert("noz-alert", err.message || String(err), "err");
+    }
+  }
+
+  document.getElementById("noz-run").addEventListener("click", runNozzle);
+  document.getElementById("noz-series").addEventListener("change", drawNozChart);
+  document.getElementById("noz-log").addEventListener("change", drawNozChart);
+  document.querySelectorAll("[data-noz]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [ar, pb, g] = btn.dataset.noz.split(",");
+      document.getElementById("noz-ar").value = ar;
+      document.getElementById("noz-pb").value = pb;
+      document.getElementById("noz-gamma").value = g;
+      runNozzle();
+    });
+  });
+  attachExportButtons("noz-results-card", "CDNozzle", () => lastNozResult, () => nozCurveCache);
+
+  // --- 9. ROCKET PROPULSION ---
+  let lastRocResult = null, rocCurveCache = null;
+
+  function drawRocChart() {
+    if (!rocCurveCache) return;
+    const key = document.getElementById("roc-series").value;
+    if (!key || !Array.isArray(rocCurveCache[key])) return;
+    const logY = document.getElementById("roc-log").checked;
+    renderSvgChart({
+      containerId: "roc-chart",
+      xArr: rocCurveCache.altitude_km,
+      yArr: rocCurveCache[key],
+      xLabel: "Altitude (km)",
+      yLabel: prettyKey(key),
+      logY,
+    });
+  }
+
+  async function runRocket() {
+    const pc = parseFloat(document.getElementById("roc-pc").value);
+    const tc = parseFloat(document.getElementById("roc-tc").value);
+    const at = parseFloat(document.getElementById("roc-at").value);
+    const ar = parseFloat(document.getElementById("roc-ar").value);
+    const g = parseFloat(document.getElementById("roc-gamma").value);
+    const mm = parseFloat(document.getElementById("roc-mm").value);
+    const alt = parseFloat(document.getElementById("roc-alt").value);
+    try {
+      const q = `pc_mpa=${pc}&tc_k=${tc}&throat_area_m2=${at}&area_ratio=${ar}&gamma=${g}&molar_mass_g_mol=${mm}`;
+      const data = await apiGet(`/api/v1/rocket?${q}&altitude_m=${alt}`);
+      lastRocResult = data;
+      showAlert("roc-alert", data.message || "", data.separation_risk ? "warn" : "info");
+      renderMetrics("roc-metrics", data, [
+        "integrity_badge",
+        "assumptions",
+        "reference",
+        "message",
+        "separation_risk",
+        "altitude_m",
+        "thrust_vac_kN",
+        "isp_vac_s",
+        "cf_vac",
+        "exit_area_m2",
+        "exit_temp_K",
+        "exit_pressure_kPa",
+        "ambient_pressure_kPa",
+        "r_gas_J_kgK",
+      ]);
+      renderSubBlock("roc-sub", "Exit & Vacuum Reference State", {
+        thrust_vac_kN: data.thrust_vac_kN,
+        isp_vac_s: data.isp_vac_s,
+        cf_vac: data.cf_vac,
+        exit_pressure_kPa: data.exit_pressure_kPa,
+        ambient_pressure_kPa: data.ambient_pressure_kPa,
+        exit_temp_K: data.exit_temp_K,
+        exit_area_m2: data.exit_area_m2,
+        r_gas_J_kgK: data.r_gas_J_kgK,
+      });
+      renderMeta("roc-meta", data);
+
+      rocCurveCache = await apiGet(`/api/v1/curves/rocket?${q}&max_alt_m=86000&points=87`);
+      populateSeriesSelect("roc-series", rocCurveCache, "altitude_km", [
+        "thrust_kN",
+        "isp_s",
+        "cf",
+        "ambient_pressure_kPa",
+      ]);
+      drawRocChart();
+    } catch (err) {
+      showAlert("roc-alert", err.message || String(err), "err");
+    }
+  }
+
+  document.getElementById("roc-run").addEventListener("click", runRocket);
+  document.getElementById("roc-series").addEventListener("change", drawRocChart);
+  document.getElementById("roc-log").addEventListener("change", drawRocChart);
+  document.querySelectorAll("[data-roc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [pc, tc, at, ar, g, mm, alt] = btn.dataset.roc.split(",");
+      document.getElementById("roc-pc").value = pc;
+      document.getElementById("roc-tc").value = tc;
+      document.getElementById("roc-at").value = at;
+      document.getElementById("roc-ar").value = ar;
+      document.getElementById("roc-gamma").value = g;
+      document.getElementById("roc-mm").value = mm;
+      document.getElementById("roc-alt").value = alt;
+      runRocket();
+    });
+  });
+  attachExportButtons("roc-results-card", "RocketPropulsion", () => lastRocResult, () => rocCurveCache);
+
+  // --- INIT ---
+    (async () => {
+      try {
+        const h = await apiGet("/api/v1/health");
+        document.getElementById("api-status").innerHTML =
+          `<span class="status-dot"></span><span>${h.project} v${h.version} &middot; ${h.status}</span>`;
+      } catch {
+        document.getElementById("api-status").innerHTML =
+          `<span class="status-dot" style="background:#ef4444"></span><span>Engine offline</span>`;
+      }
+      activateTab("isa");
+    })();
+  
+    let lastAirResult = null;
+    let airCurveCache = null;
+
+    function renderAirSvg(containerId, xs, ys, xLabel, yLabel, color, title) {
+      const el = document.getElementById(containerId);
+      if (!el || !xs || !xs.length) return;
+      const w = 460, h = 260, p = 44;
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const dx = (maxX - minX) || 1, dy = (maxY - minY) || 1;
+      const sx = x => p + ((x - minX) / dx) * (w - 2 * p);
+      const sy = y => h - p - ((y - minY) / dy) * (h - 2 * p);
+      const pts = xs.map((x, i) => `${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join(" ");
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;background:rgba(15,23,42,0.28);border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
+        <text x="${w/2}" y="20" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">${title}</text>
+        <line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="rgba(148,163,184,0.5)" />
+        <line x1="${p}" y1="${p}" x2="${p}" y2="${h-p}" stroke="rgba(148,163,184,0.5)" />
+        <polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}" />
+        <text x="${w/2}" y="${h-10}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.8">${xLabel} (${minX.toFixed(1)} to ${maxX.toFixed(1)})</text>
+        <text x="14" y="${h/2}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.8" transform="rotate(-90 14 ${h/2})">${yLabel}</text>
+      </svg>`;
+    }
+
+    
+    function renderAirfoilShape(nacaCode, alphaDeg) {
+      const el = document.getElementById("air-shape-svg");
+      if (!el) return;
+      const c = String(nacaCode || "2412").trim();
+      if (!/^\d{4}$/.test(c)) return;
+
+      const m = parseInt(c[0], 10) / 100.0;
+      const p = parseInt(c[1], 10) / 10.0;
+      const t = parseInt(c.slice(2), 10) / 100.0;
+
+      const N = 80;
+      const upper = [];
+      const lower = [];
+      const camber = [];
+
+      for (let i = 0; i <= N; i++) {
+        const beta = (i / N) * Math.PI;
+        const x = 0.5 * (1.0 - Math.cos(beta));
+        const yt = 5.0 * t * (
+          0.2969 * Math.sqrt(x)
+          - 0.1260 * x
+          - 0.3516 * x * x
+          + 0.2843 * x * x * x
+          - 0.1036 * x * x * x * x
+        );
+
+        let yc = 0.0;
+        let dyc = 0.0;
+        if (m > 0 && p > 0) {
+          if (x < p) {
+            yc = (m / (p * p)) * (2.0 * p * x - x * x);
+            dyc = (2.0 * m / (p * p)) * (p - x);
+          } else {
+            yc = (m / ((1.0 - p) * (1.0 - p))) * ((1.0 - 2.0 * p) + 2.0 * p * x - x * x);
+            dyc = (2.0 * m / ((1.0 - p) * (1.0 - p))) * (p - x);
+          }
+        }
+
+        const th = Math.atan(dyc);
+        upper.push([x - yt * Math.sin(th), yc + yt * Math.cos(th)]);
+        lower.push([x + yt * Math.sin(th), yc - yt * Math.cos(th)]);
+        camber.push([x, yc]);
+      }
+
+      const w = 680, h = 230, scale = 470, x0 = 130, y0 = 122;
+      const sx = x => x0 + x * scale;
+      const sy = y => y0 - y * scale;
+
+      const polyPts = upper
+        .concat(lower.slice().reverse())
+        .map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`)
+        .join(" ");
+      const camberPts = camber
+        .map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`)
+        .join(" ");
+
+      const aRad = (Number(alphaDeg) || 0) * Math.PI / 180.0;
+      const tipX = x0 - 18, tipY = y0;
+      const tailX = tipX - 68 * Math.cos(aRad);
+      const tailY = tipY + 68 * Math.sin(aRad);
+
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:250px;height:auto;background:rgba(15,23,42,0.28);border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
+        <defs>
+          <marker id="wind-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="#34d399" />
+          </marker>
+        </defs>
+        <text x="${w/2}" y="22" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">
+          NACA ${c} — Max Camber ${(m*100).toFixed(0)}% @ ${(p*100).toFixed(0)}%c | Thickness ${(t*100).toFixed(0)}%c | &alpha; = ${Number(alphaDeg).toFixed(1)}&deg;
+        </text>
+        <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(1)}" y2="${sy(0)}" stroke="rgba(148,163,184,0.55)" stroke-width="1.2" stroke-dasharray="5,4" />
+        <polygon points="${polyPts}" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" />
+        <polyline fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3" points="${camberPts}" />
+        <line x1="${tailX.toFixed(1)}" y1="${tailY.toFixed(1)}" x2="${tipX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="#34d399" stroke-width="2.2" marker-end="url(#wind-arrow)" />
+        <text x="${tailX.toFixed(1)}" y="${(tailY + (alphaDeg >= 0 ? 15 : -8)).toFixed(1)}" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600">V&infin; (&alpha;=${Number(alphaDeg).toFixed(1)}&deg;)</text>
+        <text x="${sx(0)}" y="${h - 14}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.75">LE (0.0c)</text>
+        <text x="${sx(1)}" y="${h - 14}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.75">TE (1.0c)</text>
+        <text x="${w - 16}" y="22" text-anchor="end" fill="#f59e0b" font-size="11">-- Mean Camber</text>
+      </svg>`;
+    }
+
+    async function runAirfoil() {
+      const errEl = document.getElementById("air-error");
+      const msgEl = document.getElementById("air-msg");
+      const metEl = document.getElementById("air-metrics");
+      if (!metEl) return;
+      errEl.textContent = "";
+
+      const naca = encodeURIComponent(document.getElementById("air-naca").value.trim());
+      const alpha = document.getElementById("air-alpha").value;
+      const ar = document.getElementById("air-ar").value;
+      const e = document.getElementById("air-e").value;
+      const cd0 = document.getElementById("air-cd0").value;
+      const vel = document.getElementById("air-vel").value;
+      const area = document.getElementById("air-area").value;
+      const alt = document.getElementById("air-alt").value;
+
+      const base = `naca_code=${naca}&aspect_ratio=${ar}&oswald_e=${e}&cd0=${cd0}&velocity_m_s=${vel}&wing_area_m2=${area}&altitude_m=${alt}`;
+      const fetchJson = async (url) => {
+        if (typeof apiGet === "function") return await apiGet(url);
+        const r = await fetch(url);
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.detail || "Request failed");
+        return j;
+      };
+
+      try {
+        const data = await fetchJson(`/api/v1/airfoil?${base}&alpha_deg=${alpha}`);
+        const curve = await fetchJson(`/api/v1/curves/airfoil?${base}&alpha_min_deg=-6&alpha_max_deg=14&points=41`);
+        lastAirResult = data;
+        airCurveCache = curve;
+
+        msgEl.textContent = data.message || "";
+        const items = [
+          ["NACA Airfoil", `NACA ${data.naca_code}`],
+          ["Zero-Lift AoA", `${Number(data.alpha_l0_deg).toFixed(2)} deg`],
+          ["CL (3D Wing)", Number(data.cl_3d).toFixed(4)],
+          ["CL (2D Section)", Number(data.cl_2d).toFixed(4)],
+          ["CD (Total)", Number(data.cd_total).toFixed(5)],
+          ["CD (Induced)", Number(data.cd_induced).toFixed(5)],
+          ["L / D Ratio", Number(data.l_over_d).toFixed(2)],
+          ["Lift Force", `${Number(data.lift_kN).toFixed(2)} kN`],
+          ["Drag Force", `${Number(data.drag_kN).toFixed(2)} kN`],
+          ["Dynamic Pressure", `${Number(data.dynamic_pressure_kPa).toFixed(2)} kPa`],
+          ["Mach Number", Number(data.mach).toFixed(3)],
+          ["Wingspan / Chord", `${Number(data.wingspan_m).toFixed(2)} m / ${Number(data.mean_chord_m).toFixed(2)} m`],
+        ];
+        metEl.innerHTML = items.map(([k, v]) => `
+          <div style="padding:10px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.22);">
+            <div style="font-size:0.75rem;opacity:0.75;">${k}</div>
+            <div style="font-size:1.05rem;font-weight:700;margin-top:2px;">${v}</div>
+          </div>
+        `).join("");
+
+        renderAirSvg("air-chart-cl", curve.alpha_deg, curve.cl_3d, "Alpha (deg)", "CL (3D)", "#38bdf8", "Lift Curve: CL (3D) vs Alpha");
+        renderAirSvg("air-chart-ld", curve.alpha_deg, curve.l_over_d, "Alpha (deg)", "L/D", "#34d399", "Efficiency: L/D vs Alpha");
+        renderAirfoilShape(data.naca_code, Number(alpha));
+      } catch (err) {
+        errEl.textContent = err.message || String(err);
+      }
+    }
+
+    const airRunBtn = document.getElementById("air-run");
+    if (airRunBtn) airRunBtn.addEventListener("click", runAirfoil);
+    if (typeof attachExportButtons === "function") {
+      try {
+        attachExportButtons("air-results-card", "AirfoilWing", () => lastAirResult, () => airCurveCache);
+      } catch (_) {}
+    }
+
+  
+    function buildNacaSeligCoords(nacaCode, numPts = 80) {
+      const c = String(nacaCode || "").trim();
+      if (!/^\d{4}$/.test(c)) {
+        throw new Error("Enter a valid 4-digit NACA code (e.g. 2412 or 0012).");
+      }
+      const m = parseInt(c[0], 10) / 100.0;
+      const p = parseInt(c[1], 10) / 10.0;
+      const t = parseInt(c.slice(2), 10) / 100.0;
+
+      const upper = [];
+      const lower = [];
+      for (let i = 0; i <= numPts; i++) {
+        const beta = (i / numPts) * Math.PI;
+        const x = 0.5 * (1.0 - Math.cos(beta));
+        const yt = 5.0 * t * (
+          0.2969 * Math.sqrt(x)
+          - 0.1260 * x
+          - 0.3516 * x * x
+          + 0.2843 * x * x * x
+          - 0.1036 * x * x * x * x
+        );
+
+        let yc = 0.0;
+        let dyc = 0.0;
+        if (m > 0 && p > 0) {
+          if (x < p) {
+            yc = (m / (p * p)) * (2.0 * p * x - x * x);
+            dyc = (2.0 * m / (p * p)) * (p - x);
+          } else {
+            yc = (m / ((1.0 - p) * (1.0 - p))) * ((1.0 - 2.0 * p) + 2.0 * p * x - x * x);
+            dyc = (2.0 * m / ((1.0 - p) * (1.0 - p))) * (p - x);
+          }
+        }
+
+        const th = Math.atan(dyc);
+        upper.push([x - yt * Math.sin(th), yc + yt * Math.cos(th)]);
+        lower.push([x + yt * Math.sin(th), yc - yt * Math.cos(th)]);
+      }
+
+      const coords = upper.slice().reverse().concat(lower.slice(1));
+      return { code: c, coords };
+    }
+
+    function triggerTextDownload(filename, text) {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    const dlDatBtn = document.getElementById("air-dl-dat");
+    if (dlDatBtn) {
+      dlDatBtn.addEventListener("click", () => {
+        const errEl = document.getElementById("air-error");
+        if (errEl) errEl.textContent = "";
+        try {
+          const { code, coords } = buildNacaSeligCoords(document.getElementById("air-naca").value);
+          const lines = [`NACA ${code}`].concat(
+            coords.map(([x, y]) => `  ${x.toFixed(6)}  ${y.toFixed(6)}`)
+          );
+          triggerTextDownload(`NACA_${code}.dat`, lines.join("\n") + "\n");
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || String(err);
+        }
+      });
+    }
+
+    const dlAnsysBtn = document.getElementById("air-dl-ansys");
+    if (dlAnsysBtn) {
+      dlAnsysBtn.addEventListener("click", () => {
+        const errEl = document.getElementById("air-error");
+        if (errEl) errEl.textContent = "";
+        try {
+          const { code, coords } = buildNacaSeligCoords(document.getElementById("air-naca").value);
+          const lines = [`# NACA ${code} 3D Curve (Group Point X Y Z)`].concat(
+            coords.map(([x, y], i) => `1\t${i + 1}\t${x.toFixed(6)}\t${y.toFixed(6)}\t0.000000`)
+          );
+          triggerTextDownload(`NACA_${code}_ansys.txt`, lines.join("\n") + "\n");
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || String(err);
+        }
+      });
+    }
+
+  
+    // --- Module 11: Aircraft Performance ---
+    let lastPerfData = null;
+    let lastPerfCurve = null;
+
+    function syncPerfFields() {
+      const ptype = document.getElementById("perf-ptype").value;
+      const isJet = ptype === "jet";
+      document.getElementById("perf-prop-pavail-wrap").style.display = isJet ? "none" : "flex";
+      document.getElementById("perf-prop-eta-wrap").style.display = isJet ? "none" : "flex";
+      document.getElementById("perf-jet-tavail-wrap").style.display = isJet ? "flex" : "none";
+      document.getElementById("perf-sfc-label").textContent = isJet
+        ? "TSFC (1/hr)"
+        : "BSFC (kg/(kW·hr))";
+    }
+
+    function perfCard(label, value, sub = "") {
+      return `<div style="background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px;">
+        <div style="font-size:0.78rem;opacity:0.72;margin-bottom:4px;">${label}</div>
+        <div style="font-size:1.12rem;font-weight:700;">${value}</div>
+        ${sub ? `<div style="font-size:0.75rem;opacity:0.68;margin-top:3px;">${sub}</div>` : ""}
+      </div>`;
+    }
+
+    function renderPerfChart(containerId, xs, seriesList, xLabel, yLabel, title, vStall, vCurr, showZeroLine = false) {
+      const el = document.getElementById(containerId);
+      if (!el || !xs || xs.length < 2) return;
+
+      const w = 480, h = 260;
+      const padL = 56, padR = 18, padT = 36, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xMin = Math.min(...xs);
+      const xMax = Math.max(...xs);
+      let allY = [];
+      seriesList.forEach(s => { allY = allY.concat(s.ys); });
+      if (showZeroLine) allY.push(0);
+
+      let yMin = Math.min(...allY);
+      let yMax = Math.max(...allY);
+      if (yMax - yMin < 1e-6) { yMin -= 1; yMax += 1; }
+      const yPad = (yMax - yMin) * 0.08;
+      yMin -= yPad;
+      yMax += yPad;
+
+      const sx = x => padL + ((x - xMin) / (xMax - xMin || 1)) * plotW;
+      const sy = y => padT + plotH - ((y - yMin) / (yMax - yMin || 1)) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + (i / 4) * (yMax - yMin);
+        const yy = sy(yv);
+        grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${w - padR}" y2="${yy.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+        grid += `<text x="${padL - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="currentColor" font-size="10" opacity="0.72">${yv.toFixed(1)}</text>`;
+      }
+      for (let i = 0; i <= 4; i++) {
+        const xv = xMin + (i / 4) * (xMax - xMin);
+        const xx = sx(xv);
+        grid += `<line x1="${xx.toFixed(1)}" y1="${padT}" x2="${xx.toFixed(1)}" y2="${h - padB}" stroke="rgba(148,163,184,0.12)" stroke-width="1" />`;
+        grid += `<text x="${xx.toFixed(1)}" y="${h - padB + 14}" text-anchor="middle" fill="currentColor" font-size="10" opacity="0.72">${xv.toFixed(0)}</text>`;
+      }
+
+      let zeroLine = "";
+      if (showZeroLine && yMin < 0 && yMax > 0) {
+        const zy = sy(0);
+        zeroLine = `<line x1="${padL}" y1="${zy.toFixed(1)}" x2="${w - padR}" y2="${zy.toFixed(1)}" stroke="rgba(248,113,113,0.65)" stroke-width="1.2" stroke-dasharray="4,3" />`;
+      }
+
+      let markers = "";
+      if (vStall >= xMin && vStall <= xMax) {
+        const xsStall = sx(vStall);
+        markers += `<line x1="${xsStall.toFixed(1)}" y1="${padT}" x2="${xsStall.toFixed(1)}" y2="${h - padB}" stroke="#f87171" stroke-width="1.3" stroke-dasharray="4,3" />`;
+        markers += `<text x="${(xsStall + 4).toFixed(1)}" y="${padT + 12}" fill="#f87171" font-size="10" font-weight="600">V_stall</text>`;
+      }
+      if (vCurr >= xMin && vCurr <= xMax) {
+        const xsCurr = sx(vCurr);
+        markers += `<line x1="${xsCurr.toFixed(1)}" y1="${padT}" x2="${xsCurr.toFixed(1)}" y2="${h - padB}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3,3" />`;
+        markers += `<text x="${(xsCurr + 4).toFixed(1)}" y="${h - padB - 6}" fill="#f59e0b" font-size="10" font-weight="600">V=${vCurr.toFixed(0)}</text>`;
+      }
+
+      let paths = "";
+      let legend = "";
+      seriesList.forEach((s, idx) => {
+        const pts = xs.map((x, i) => `${sx(x).toFixed(1)},${sy(s.ys[i]).toFixed(1)}`).join(" ");
+        paths += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" ${s.dash ? 'stroke-dasharray="6,4"' : ""} points="${pts}" />`;
+        const lx = w - padR - idx * 96;
+        legend += `<text x="${lx}" y="20" text-anchor="end" fill="${s.color}" font-size="10.5" font-weight="600">${s.label}</text>`;
+      });
+
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;background:rgba(15,23,42,0.28);border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
+        <text x="${padL}" y="20" fill="currentColor" font-size="12" font-weight="600">${title}</text>
+        ${legend}
+        ${grid}
+        ${zeroLine}
+        ${markers}
+        ${paths}
+        <text x="${padL + plotW / 2}" y="${h - 6}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.82">${xLabel}</text>
+        <text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.82" transform="rotate(-90 14 ${padT + plotH / 2})">${yLabel}</text>
+      </svg>`;
+    }
+
+    async function runPerformance() {
+      const errEl = document.getElementById("perf-error");
+      const msgEl = document.getElementById("perf-msg");
+      const gridEl = document.getElementById("perf-grid");
+      if (errEl) errEl.textContent = "";
+
+      const params = new URLSearchParams({
+        propulsion_type: document.getElementById("perf-ptype").value,
+        mass_kg: document.getElementById("perf-mass").value,
+        wing_area_m2: document.getElementById("perf-s").value,
+        aspect_ratio: document.getElementById("perf-ar").value,
+        oswald_e: document.getElementById("perf-e").value,
+        cd0: document.getElementById("perf-cd0").value,
+        cl_max: document.getElementById("perf-clmax").value,
+        velocity_m_s: document.getElementById("perf-v").value,
+        altitude_m: document.getElementById("perf-alt").value,
+        fuel_mass_kg: document.getElementById("perf-fuel").value,
+        power_avail_kw: document.getElementById("perf-pavail").value,
+        prop_efficiency: document.getElementById("perf-eta").value,
+        thrust_avail_n: document.getElementById("perf-tavail").value,
+        sfc: document.getElementById("perf-sfc").value,
+      });
+
+      try {
+        const [res, cRes] = await Promise.all([
+          fetch(`/api/v1/performance?${params.toString()}`),
+          fetch(`/api/v1/curves/performance?${params.toString()}&points=80`),
+        ]);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Performance calculation failed");
+        const curve = await cRes.json();
+        if (!cRes.ok) throw new Error(curve.detail || "Performance curve calculation failed");
+
+        lastPerfData = data;
+        lastPerfCurve = curve;
+
+        msgEl.textContent = data.regime_note;
+        msgEl.style.color = data.is_stalled
+          ? "#f87171"
+          : (data.rate_of_climb_m_s < 0 ? "#fbbf24" : "inherit");
+
+        gridEl.innerHTML = [
+          perfCard("Stall Speed (V_stall)", `${data.v_stall_m_s.toFixed(2)} m/s`, `${(data.v_stall_m_s * 1.94384).toFixed(1)} kt`),
+          perfCard("Min-Drag Speed (V_md)", `${data.v_min_drag_m_s.toFixed(2)} m/s`, `Max L/D = ${data.ld_max.toFixed(2)}`),
+          perfCard("Min-Power Speed (V_mp)", `${data.v_min_power_m_s.toFixed(2)} m/s`, `Jet V_mr = ${data.v_max_range_jet_m_s.toFixed(1)} m/s`),
+          perfCard("L/D Ratio (Current)", `${data.l_over_d.toFixed(2)}`, `CL = ${data.cl.toFixed(3)} | CD = ${data.cd_total.toFixed(4)}`),
+          perfCard("Thrust Req / Avail", `${(data.thrust_required_n / 1000).toFixed(2)} / ${(data.thrust_available_n / 1000).toFixed(2)} kN`, `Margin: ${((data.thrust_available_n - data.thrust_required_n) / 1000).toFixed(2)} kN`),
+          perfCard("Power Req / Avail", `${data.power_required_kw.toFixed(1)} / ${data.power_available_kw.toFixed(1)} kW`, `Excess: ${data.excess_power_kw.toFixed(1)} kW`),
+          perfCard("Rate of Climb (R/C)", `${data.rate_of_climb_m_s.toFixed(2)} m/s`, `${data.rate_of_climb_fpm.toFixed(0)} ft/min`),
+          perfCard("Climb Angle", `${data.climb_angle_deg.toFixed(2)} deg`, `Weight = ${(data.weight_n / 1000).toFixed(2)} kN`),
+          perfCard("Breguet Range", `${data.range_km.toFixed(1)} km`, `Optimal Max: ${data.max_range_km.toFixed(1)} km`),
+          perfCard("Breguet Endurance", `${data.endurance_hr.toFixed(2)} hr`, `Optimal Max: ${data.max_endurance_hr.toFixed(2)} hr`),
+          perfCard("Wing Loading (W/S)", `${data.wing_loading_n_m2.toFixed(1)} N/m²`, `q = ${(data.dynamic_pressure_pa / 1000).toFixed(2)} kPa`),
+          perfCard("Mach / Air Density", `M ${data.mach.toFixed(3)}`, `ρ = ${data.density_kg_m3.toFixed(4)} kg/m³`),
+        ].join("");
+
+        if (data.propulsion_type === "jet") {
+          renderPerfChart(
+            "perf-chart-tp",
+            curve.velocity_m_s,
+            [
+              { label: "T_avail", ys: curve.thrust_available_kn, color: "#34d399", dash: true },
+              { label: "T_req", ys: curve.thrust_required_kn, color: "#38bdf8", dash: false },
+            ],
+            "Airspeed V (m/s)",
+            "Thrust (kN)",
+            "Thrust Required vs Available",
+            curve.v_stall_m_s,
+            data.velocity_m_s,
+            false
+          );
+        } else {
+          renderPerfChart(
+            "perf-chart-tp",
+            curve.velocity_m_s,
+            [
+              { label: "P_avail", ys: curve.power_available_kw, color: "#34d399", dash: true },
+              { label: "P_req", ys: curve.power_required_kw, color: "#38bdf8", dash: false },
+            ],
+            "Airspeed V (m/s)",
+            "Power (kW)",
+            "Power Required vs Available",
+            curve.v_stall_m_s,
+            data.velocity_m_s,
+            false
+          );
+        }
+
+        renderPerfChart(
+          "perf-chart-rc",
+          curve.velocity_m_s,
+          [{ label: "R/C (m/s)", ys: curve.rate_of_climb_m_s, color: "#34d399", dash: false }],
+          "Airspeed V (m/s)",
+          "Rate of Climb (m/s)",
+          "Rate of Climb vs Airspeed",
+          curve.v_stall_m_s,
+          data.velocity_m_s,
+          true
+        );
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message || String(err);
+      }
+    }
+
+    function perfDownload(filename, text, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    const perfPtypeEl = document.getElementById("perf-ptype");
+    if (perfPtypeEl) {
+      perfPtypeEl.addEventListener("change", () => {
+        syncPerfFields();
+        runPerformance();
+      });
+    }
+
+    const perfRunBtn = document.getElementById("perf-run");
+    if (perfRunBtn) perfRunBtn.addEventListener("click", runPerformance);
+
+    const perfPropPreset = document.getElementById("perf-preset-prop");
+    if (perfPropPreset) {
+      perfPropPreset.addEventListener("click", () => {
+        document.getElementById("perf-ptype").value = "prop";
+        document.getElementById("perf-mass").value = "1150";
+        document.getElementById("perf-s").value = "16.2";
+        document.getElementById("perf-ar").value = "7.4";
+        document.getElementById("perf-e").value = "0.80";
+        document.getElementById("perf-cd0").value = "0.025";
+        document.getElementById("perf-clmax").value = "1.6";
+        document.getElementById("perf-v").value = "55";
+        document.getElementById("perf-alt").value = "1500";
+        document.getElementById("perf-fuel").value = "150";
+        document.getElementById("perf-pavail").value = "120";
+        document.getElementById("perf-eta").value = "0.80";
+        document.getElementById("perf-sfc").value = "0.28";
+        syncPerfFields();
+        runPerformance();
+      });
+    }
+
+    const perfJetPreset = document.getElementById("perf-preset-jet");
+    if (perfJetPreset) {
+      perfJetPreset.addEventListener("click", () => {
+        document.getElementById("perf-ptype").value = "jet";
+        document.getElementById("perf-mass").value = "8500";
+        document.getElementById("perf-s").value = "24.0";
+        document.getElementById("perf-ar").value = "8.5";
+        document.getElementById("perf-e").value = "0.82";
+        document.getElementById("perf-cd0").value = "0.020";
+        document.getElementById("perf-clmax").value = "1.8";
+        document.getElementById("perf-v").value = "210";
+        document.getElementById("perf-alt").value = "10000";
+        document.getElementById("perf-fuel").value = "2400";
+        document.getElementById("perf-tavail").value = "16000";
+        document.getElementById("perf-sfc").value = "0.65";
+        syncPerfFields();
+        runPerformance();
+      });
+    }
+
+    const perfJsonBtn = document.getElementById("perf-dl-json");
+    if (perfJsonBtn) {
+      perfJsonBtn.addEventListener("click", () => {
+        if (!lastPerfData) return;
+        perfDownload(
+          `aircraft_performance_${lastPerfData.propulsion_type}.json`,
+          JSON.stringify(lastPerfData, null, 2),
+          "application/json"
+        );
+      });
+    }
+
+    const perfCsvBtn = document.getElementById("perf-dl-csv");
+    if (perfCsvBtn) {
+      perfCsvBtn.addEventListener("click", () => {
+        if (!lastPerfCurve) return;
+        const header = "velocity_m_s,thrust_required_kn,thrust_available_kn,power_required_kw,power_available_kw,rate_of_climb_m_s,l_over_d";
+        const rows = lastPerfCurve.velocity_m_s.map((v, i) => [
+          v,
+          lastPerfCurve.thrust_required_kn[i],
+          lastPerfCurve.thrust_available_kn[i],
+          lastPerfCurve.power_required_kw[i],
+          lastPerfCurve.power_available_kw[i],
+          lastPerfCurve.rate_of_climb_m_s[i],
+          lastPerfCurve.l_over_d[i],
+        ].join(","));
+        perfDownload(
+          `aircraft_performance_curves_${lastPerfCurve.propulsion_type}.csv`,
+          [header].concat(rows).join("\n") + "\n",
+          "text/csv"
+        );
+      });
+    }
+
+    const perfTabBtn = document.getElementById("tab-btn-performance");
+    if (perfTabBtn) {
+      perfTabBtn.addEventListener("click", () => {
+        syncPerfFields();
+        if (!lastPerfData) runPerformance();
+      });
+    }
+
+  
+    // --- Module 12: Turbofan / Jet Propulsion ---
+    let lastJetData = null;
+    let lastJetCurve = null;
+
+    function syncJetFields() {
+      const isFan = document.getElementById("jet-etype").value === "turbofan";
+      document.getElementById("jet-bpr-wrap").style.display = isFan ? "flex" : "none";
+      document.getElementById("jet-fpr-wrap").style.display = isFan ? "flex" : "none";
+    }
+
+    function jetCard(label, value, sub = "") {
+      return `<div style="background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:12px;">
+        <div style="font-size:0.78rem;opacity:0.72;margin-bottom:4px;">${label}</div>
+        <div style="font-size:1.12rem;font-weight:700;">${value}</div>
+        ${sub ? `<div style="font-size:0.75rem;opacity:0.68;margin-top:3px;">${sub}</div>` : ""}
+      </div>`;
+    }
+
+    function renderJetDualChart(containerId, xs, leftYs, rightYs, xLabel, leftLabel, rightLabel, title, currentX) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (!xs || xs.length < 2) {
+        el.innerHTML = `<div style="padding:18px;font-size:0.85rem;opacity:0.75;">Not enough valid cycle points to plot ${title}.</div>`;
+        return;
+      }
+
+      const w = 480, h = 270;
+      const padL = 56, padR = 54, padT = 38, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xMin = Math.min(...xs), xMax = Math.max(...xs);
+      let lMin = Math.min(...leftYs), lMax = Math.max(...leftYs);
+      if (lMax - lMin < 1e-6) { lMin -= 1; lMax += 1; }
+      const lPad = (lMax - lMin) * 0.08;
+      lMin -= lPad; lMax += lPad;
+
+      let rMin = Math.min(...rightYs), rMax = Math.max(...rightYs);
+      if (rMax - rMin < 1e-6) { rMin -= 1; rMax += 1; }
+      const rPad = (rMax - rMin) * 0.08;
+      rMin -= rPad; rMax += rPad;
+
+      const sx = x => padL + ((x - xMin) / (xMax - xMin || 1)) * plotW;
+      const syL = y => padT + plotH - ((y - lMin) / (lMax - lMin || 1)) * plotH;
+      const syR = y => padT + plotH - ((y - rMin) / (rMax - rMin || 1)) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const yFrac = i / 4;
+        const yy = padT + plotH - yFrac * plotH;
+        const lv = lMin + yFrac * (lMax - lMin);
+        const rv = rMin + yFrac * (rMax - rMin);
+        grid += `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${w - padR}" y2="${yy.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+        grid += `<text x="${padL - 7}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="10">${lv.toFixed(0)}</text>`;
+        grid += `<text x="${w - padR + 7}" y="${(yy + 4).toFixed(1)}" text-anchor="start" fill="#34d399" font-size="10">${rv.toFixed(1)}</text>`;
+      }
+      for (let i = 0; i <= 4; i++) {
+        const xv = xMin + (i / 4) * (xMax - xMin);
+        const xx = sx(xv);
+        grid += `<line x1="${xx.toFixed(1)}" y1="${padT}" x2="${xx.toFixed(1)}" y2="${h - padB}" stroke="rgba(148,163,184,0.12)" stroke-width="1" />`;
+        grid += `<text x="${xx.toFixed(1)}" y="${h - padB + 14}" text-anchor="middle" fill="currentColor" font-size="10" opacity="0.72">${xv.toFixed(1)}</text>`;
+      }
+
+      let marker = "";
+      if (currentX >= xMin && currentX <= xMax) {
+        const xm = sx(currentX);
+        marker += `<line x1="${xm.toFixed(1)}" y1="${padT}" x2="${xm.toFixed(1)}" y2="${h - padB}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3,3" />`;
+        marker += `<text x="${(xm + 4).toFixed(1)}" y="${padT + 12}" fill="#f59e0b" font-size="10" font-weight="600">Design=${currentX.toFixed(1)}</text>`;
+      }
+
+      const leftPts = xs.map((x, i) => `${sx(x).toFixed(1)},${syL(leftYs[i]).toFixed(1)}`).join(" ");
+      const rightPts = xs.map((x, i) => `${sx(x).toFixed(1)},${syR(rightYs[i]).toFixed(1)}`).join(" ");
+
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;background:rgba(15,23,42,0.28);border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
+        <text x="${padL}" y="18" fill="currentColor" font-size="12" font-weight="600">${title}</text>
+        <text x="${w - padR}" y="18" text-anchor="end" fill="#34d399" font-size="10" font-weight="600">-- ${rightLabel}</text>
+        <text x="${w - padR}" y="31" text-anchor="end" fill="#38bdf8" font-size="10" font-weight="600">&mdash; ${leftLabel}</text>
+        ${grid}
+        ${marker}
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${leftPts}" />
+        <polyline fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6,4" points="${rightPts}" />
+        <text x="${padL + plotW / 2}" y="${h - 6}" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.82">${xLabel}</text>
+        <text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="#38bdf8" font-size="10.5" transform="rotate(-90 14 ${padT + plotH / 2})">${leftLabel}</text>
+        <text x="${w - 12}" y="${padT + plotH / 2}" text-anchor="middle" fill="#34d399" font-size="10.5" transform="rotate(90 ${w - 12} ${padT + plotH / 2})">${rightLabel}</text>
+      </svg>`;
+    }
+
+    async function runJetPropulsion() {
+      const errEl = document.getElementById("jet-error");
+      const msgEl = document.getElementById("jet-msg");
+      const gridEl = document.getElementById("jet-grid");
+      const tbodyEl = document.getElementById("jet-stations-body");
+      if (errEl) errEl.textContent = "";
+
+      const params = new URLSearchParams({
+        engine_type: document.getElementById("jet-etype").value,
+        altitude_m: document.getElementById("jet-alt").value,
+        mach: document.getElementById("jet-mach").value,
+        mass_flow_kg_s: document.getElementById("jet-mdot").value,
+        compressor_pressure_ratio: document.getElementById("jet-opr").value,
+        turbine_inlet_temp_k: document.getElementById("jet-tit").value,
+        bypass_ratio: document.getElementById("jet-bpr").value,
+        fan_pressure_ratio: document.getElementById("jet-fpr").value,
+        fuel_heating_value_mj_kg: document.getElementById("jet-qr").value,
+        eta_diffuser: document.getElementById("jet-ed").value,
+        eta_compressor: document.getElementById("jet-ec").value,
+        eta_fan: document.getElementById("jet-ef").value,
+        eta_burner: document.getElementById("jet-eb").value,
+        burner_pressure_ratio: document.getElementById("jet-pb").value,
+        eta_turbine: document.getElementById("jet-et").value,
+        eta_nozzle: document.getElementById("jet-en").value,
+        eta_mech: document.getElementById("jet-em").value,
+      });
+
+      try {
+        const [res, cRes] = await Promise.all([
+          fetch(`/api/v1/jet-propulsion?${params.toString()}`),
+          fetch(`/api/v1/curves/jet-propulsion?${params.toString()}&points=40`),
+        ]);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Jet propulsion calculation failed");
+        const curve = await cRes.json();
+        if (!cRes.ok) throw new Error(curve.detail || "Jet curve calculation failed");
+
+        lastJetData = data;
+        lastJetCurve = curve;
+
+        msgEl.textContent = data.regime_note;
+        msgEl.style.color = data.net_thrust_kn <= 0 ? "#f87171" : "inherit";
+
+        const tsfcMain = data.tsfc_mg_n_s != null ? `${data.tsfc_mg_n_s.toFixed(2)} mg/(N·s)` : "N/A";
+        const tsfcSub = data.tsfc_per_hr != null ? `${data.tsfc_per_hr.toFixed(3)} 1/hr` : "Negative thrust";
+
+        gridEl.innerHTML = [
+          jetCard("Net Thrust (F)", `${data.net_thrust_kn.toFixed(2)} kN`, `Core: ${data.core_thrust_kn.toFixed(1)} | Fan: ${data.bypass_thrust_kn.toFixed(1)} kN`),
+          jetCard("Specific Thrust (F/ṁ)", `${data.specific_thrust_n_s_kg.toFixed(1)} N·s/kg`, `Bypass share: ${data.bypass_thrust_share_pct.toFixed(1)}%`),
+          jetCard("TSFC", tsfcMain, tsfcSub),
+          jetCard("Fuel Flow / Ratio", `${data.fuel_flow_kg_s.toFixed(3)} kg/s`, `f = ${data.fuel_to_air_ratio.toFixed(4)}`),
+          jetCard("Thermal Efficiency", `${(data.thermal_efficiency * 100).toFixed(1)} %`, `Brayton cycle work`),
+          jetCard("Propulsive Efficiency", `${(data.propulsive_efficiency * 100).toFixed(1)} %`, `V0 = ${data.flight_velocity_m_s.toFixed(1)} m/s`),
+          jetCard("Overall Efficiency", `${(data.overall_efficiency * 100).toFixed(1)} %`, `η_o = η_th × η_p`),
+          jetCard("Core Exit (V9)", `${data.core_exit_velocity_m_s.toFixed(1)} m/s`, `M9 = ${data.core_exit_mach.toFixed(2)}`),
+          jetCard("Bypass Exit (V19)", data.bypass_ratio > 0 ? `${data.bypass_exit_velocity_m_s.toFixed(1)} m/s` : "N/A", data.bypass_ratio > 0 ? `M19 = ${data.bypass_exit_mach.toFixed(2)}` : "Single-stream core"),
+          jetCard("Air Mass Flows", `${data.mass_flow_core_kg_s.toFixed(1)} kg/s core`, `Bypass: ${data.mass_flow_bypass_kg_s.toFixed(1)} kg/s`),
+        ].join("");
+
+        tbodyEl.innerHTML = data.stations.map(st => `
+          <tr style="border-bottom:1px solid rgba(148,163,184,0.14);">
+            <td style="padding:7px 8px;font-weight:700;">${st.station}</td>
+            <td style="padding:7px 8px;">${st.name}</td>
+            <td style="padding:7px 8px;">${st.temp_k.toFixed(1)} K</td>
+            <td style="padding:7px 8px;">${st.pressure_kpa.toFixed(2)} kPa</td>
+            <td style="padding:7px 8px;opacity:0.82;">${st.note}</td>
+          </tr>
+        `).join("");
+
+        renderJetDualChart(
+          "jet-chart-opr",
+          curve.opr_sweep.opr,
+          curve.opr_sweep.specific_thrust_n_s_kg,
+          curve.opr_sweep.tsfc_mg_n_s,
+          "Compressor Pressure Ratio (OPR)",
+          "Specific Thrust (N·s/kg)",
+          "TSFC (mg/N·s)",
+          "OPR Parametric Sweep",
+          curve.current_opr
+        );
+
+        const sec = curve.secondary_sweep;
+        renderJetDualChart(
+          "jet-chart-sec",
+          sec.x_values,
+          sec.specific_thrust_n_s_kg,
+          sec.tsfc_mg_n_s,
+          sec.x_label,
+          "Specific Thrust (N·s/kg)",
+          "TSFC (mg/N·s)",
+          data.engine_type === "turbofan" ? "Bypass Ratio Trade-Off" : "Mach Number Trade-Off",
+          sec.current_x
+        );
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message || String(err);
+      }
+    }
+
+    function jetDownload(filename, text, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function setJetEfficiencies(valMap) {
+      document.getElementById("jet-qr").value = valMap.qr;
+      document.getElementById("jet-ed").value = valMap.ed;
+      document.getElementById("jet-ec").value = valMap.ec;
+      document.getElementById("jet-ef").value = valMap.ef;
+      document.getElementById("jet-eb").value = valMap.eb;
+      document.getElementById("jet-pb").value = valMap.pb;
+      document.getElementById("jet-et").value = valMap.et;
+      document.getElementById("jet-en").value = valMap.en;
+      document.getElementById("jet-em").value = valMap.em;
+    }
+
+    const jetEtypeEl = document.getElementById("jet-etype");
+    if (jetEtypeEl) {
+      jetEtypeEl.addEventListener("change", () => {
+        syncJetFields();
+        runJetPropulsion();
+      });
+    }
+
+    const jetRunBtn = document.getElementById("jet-run");
+    if (jetRunBtn) jetRunBtn.addEventListener("click", runJetPropulsion);
+
+    const jetFanBtn = document.getElementById("jet-preset-fan");
+    if (jetFanBtn) {
+      jetFanBtn.addEventListener("click", () => {
+        document.getElementById("jet-etype").value = "turbofan";
+        document.getElementById("jet-alt").value = "10000";
+        document.getElementById("jet-mach").value = "0.80";
+        document.getElementById("jet-mdot").value = "300";
+        document.getElementById("jet-opr").value = "30";
+        document.getElementById("jet-tit").value = "1550";
+        document.getElementById("jet-bpr").value = "6.0";
+        document.getElementById("jet-fpr").value = "1.65";
+        setJetEfficiencies({ qr: "43.0", ed: "0.95", ec: "0.88", ef: "0.89", eb: "0.98", pb: "0.96", et: "0.90", en: "0.97", em: "0.99" });
+        syncJetFields();
+        runJetPropulsion();
+      });
+    }
+
+    const jetTjetBtn = document.getElementById("jet-preset-tjet");
+    if (jetTjetBtn) {
+      jetTjetBtn.addEventListener("click", () => {
+        document.getElementById("jet-etype").value = "turbojet";
+        document.getElementById("jet-alt").value = "12000";
+        document.getElementById("jet-mach").value = "1.60";
+        document.getElementById("jet-mdot").value = "85";
+        document.getElementById("jet-opr").value = "18";
+        document.getElementById("jet-tit").value = "1700";
+        setJetEfficiencies({ qr: "43.0", ed: "0.90", ec: "0.87", ef: "0.89", eb: "0.98", pb: "0.95", et: "0.90", en: "0.96", em: "0.99" });
+        syncJetFields();
+        runJetPropulsion();
+      });
+    }
+
+    const jetIdealBtn = document.getElementById("jet-preset-ideal");
+    if (jetIdealBtn) {
+      jetIdealBtn.addEventListener("click", () => {
+        setJetEfficiencies({ qr: "43.0", ed: "1.00", ec: "1.00", ef: "1.00", eb: "1.00", pb: "1.00", et: "1.00", en: "1.00", em: "1.00" });
+        runJetPropulsion();
+      });
+    }
+
+    const jetJsonBtn = document.getElementById("jet-dl-json");
+    if (jetJsonBtn) {
+      jetJsonBtn.addEventListener("click", () => {
+        if (!lastJetData) return;
+        jetDownload(
+          `jet_propulsion_${lastJetData.engine_type}.json`,
+          JSON.stringify(lastJetData, null, 2),
+          "application/json"
+        );
+      });
+    }
+
+    const jetCsvBtn = document.getElementById("jet-dl-csv");
+    if (jetCsvBtn) {
+      jetCsvBtn.addEventListener("click", () => {
+        if (!lastJetCurve) return;
+        const rows = ["sweep_type,x_param,x_value,specific_thrust_n_s_kg,tsfc_mg_n_s,efficiency_pct"];
+        const opr = lastJetCurve.opr_sweep;
+        opr.opr.forEach((v, i) => {
+          rows.push(`opr_sweep,OPR,${v},${opr.specific_thrust_n_s_kg[i]},${opr.tsfc_mg_n_s[i]},${opr.overall_efficiency_pct[i]}`);
+        });
+        const sec = lastJetCurve.secondary_sweep;
+        sec.x_values.forEach((v, i) => {
+          rows.push(`secondary_sweep,"${sec.x_label}",${v},${sec.specific_thrust_n_s_kg[i]},${sec.tsfc_mg_n_s[i]},${sec.propulsive_efficiency_pct[i]}`);
+        });
+        jetDownload(
+          `jet_propulsion_curves_${lastJetCurve.engine_type}.csv`,
+          rows.join("\n") + "\n",
+          "text/csv"
+        );
+      });
+    }
+
+    const jetTabBtn = document.getElementById("tab-btn-jet");
+    if (jetTabBtn) {
+      jetTabBtn.addEventListener("click", () => {
+        syncJetFields();
+        if (!lastJetData) runJetPropulsion();
+      });
+    }
+
+  
+    // --- Module 13: Aircraft Stability & Control ---
+    (() => {
+      let lastStabData = null;
+      let lastStabCurves = null;
+
+      const presets = {
+        c172: { xcg: 0.28, xac: 0.25, clwb: 4.8, clt: 3.5, vh: 0.55, st: 0.20, etat: 0.90, deps: 0.35, cmac: -0.05, it: -2.5, taue: 0.50, cl: 0.45 },
+        airliner: { xcg: 0.30, xac: 0.25, clwb: 5.2, clt: 3.8, vh: 0.95, st: 0.24, etat: 0.92, deps: 0.38, cmac: -0.08, it: -1.8, taue: 0.48, cl: 0.52 },
+        f16: { xcg: 0.38, xac: 0.24, clwb: 4.1, clt: 3.2, vh: 0.28, st: 0.18, etat: 0.88, deps: 0.42, cmac: -0.02, it: -0.5, taue: 0.60, cl: 0.30 },
+        uav: { xcg: 0.27, xac: 0.25, clwb: 5.6, clt: 4.2, vh: 0.65, st: 0.16, etat: 0.95, deps: 0.28, cmac: -0.06, it: -2.0, taue: 0.45, cl: 0.65 },
+      };
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+
+      const applyPreset = (key) => {
+        const p = presets[key];
+        if (!p) return;
+        setVal("stab-xcg", p.xcg);
+        setVal("stab-xac", p.xac);
+        setVal("stab-clwb", p.clwb);
+        setVal("stab-clt", p.clt);
+        setVal("stab-vh", p.vh);
+        setVal("stab-st", p.st);
+        setVal("stab-etat", p.etat);
+        setVal("stab-deps", p.deps);
+        setVal("stab-cmac", p.cmac);
+        setVal("stab-it", p.it);
+        setVal("stab-taue", p.taue);
+        setVal("stab-cl", p.cl);
+        runStability();
+      };
+
+      const fmt = (v, d = 3, suffix = "") =>
+        v === null || v === undefined || Number.isNaN(v) ? "N/A" : `${Number(v).toFixed(d)}${suffix}`;
+
+      function renderMacBar(data) {
+        const el = document.getElementById("stab-mac-bar");
+        if (!el) return;
+        const clamp = (v) => Math.max(0, Math.min(100, v * 100));
+        const xacPct = clamp(data.x_ac_wb_mac);
+        const xcgPct = clamp(data.x_cg_mac);
+        const xnpPct = clamp(data.x_np_mac);
+        const stable = data.static_margin_mac > 0.005;
+        const unstable = data.static_margin_mac < -0.005;
+        const smLeft = Math.min(xcgPct, xnpPct);
+        const smWidth = Math.abs(xnpPct - xcgPct);
+        const smColor = stable ? "rgba(74,222,128,0.35)" : unstable ? "rgba(248,113,113,0.4)" : "rgba(250,204,21,0.35)";
+
+        el.innerHTML = `
+          <div style="font-size:0.78rem;opacity:0.85;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span>MAC Chord Layout (0% LE → 100% TE)</span>
+            <span>x_ac=${(data.x_ac_wb_mac * 100).toFixed(1)}% | x_cg=${(data.x_cg_mac * 100).toFixed(1)}% | x_np=${(data.x_np_mac * 100).toFixed(1)}%</span>
+          </div>
+          <div style="position:relative;height:28px;border-radius:8px;background:rgba(15,23,42,0.65);border:1px solid rgba(148,163,184,0.3);overflow:hidden;">
+            <div style="position:absolute;top:0;bottom:0;left:${smLeft}%;width:${smWidth}%;background:${smColor};"></div>
+            <div title="Wing-Body AC" style="position:absolute;top:0;bottom:0;left:${xacPct}%;width:2px;background:#94a3b8;"></div>
+            <div title="Center of Gravity" style="position:absolute;top:3px;bottom:3px;left:calc(${xcgPct}% - 5px);width:10px;border-radius:50%;background:#38bdf8;border:2px solid #0f172a;"></div>
+            <div title="Neutral Point" style="position:absolute;top:0;bottom:0;left:${xnpPct}%;width:3px;background:#f59e0b;"></div>
+          </div>
+          <div style="display:flex;gap:14px;font-size:0.75rem;margin-top:5px;opacity:0.85;flex-wrap:wrap;">
+            <span><b style="color:#94a3b8;">|</b> Wing-Body AC</span>
+            <span><b style="color:#38bdf8;">●</b> CG (x_cg)</span>
+            <span><b style="color:#f59e0b;">|</b> Neutral Point (x_np)</span>
+            <span><b style="color:${stable ? "#4ade80" : unstable ? "#f87171" : "#facc15"};">■</b> Static Margin (${fmt(data.static_margin_pct, 1, "%")})</span>
+          </div>
+        `;
+      }
+
+      function renderStabSvg(containerId, title, xLabel, yLabel, xVals, series, opts = {}) {
+        const el = document.getElementById(containerId);
+        if (!el || !xVals || xVals.length < 2) return;
+        const W = 440, H = 250;
+        const pad = { l: 52, r: 16, t: 30, b: 42 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        let minX = Math.min(...xVals), maxX = Math.max(...xVals);
+        if (maxX === minX) maxX = minX + 1;
+        let allY = series.flatMap((s) => s.values);
+        if (opts.includeZero) allY.push(0);
+        let minY = Math.min(...allY), maxY = Math.max(...allY);
+        if (maxY === minY) { minY -= 1; maxY += 1; }
+        const yMargin = (maxY - minY) * 0.08;
+        minY -= yMargin;
+        maxY += yMargin;
+
+        const sx = (x) => pad.l + ((x - minX) / (maxX - minX)) * pw;
+        const sy = (y) => pad.t + ph - ((y - minY) / (maxY - minY)) * ph;
+
+        let grid = "";
+        for (let i = 0; i <= 4; i++) {
+          const yv = minY + (i * (maxY - minY)) / 4;
+          const yy = sy(yv);
+          grid += `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>`;
+          grid += `<text x="${pad.l - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10">${yv.toFixed(2)}</text>`;
+          const xv = minX + (i * (maxX - minX)) / 4;
+          const xx = sx(xv);
+          grid += `<line x1="${xx.toFixed(1)}" y1="${pad.t}" x2="${xx.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>`;
+          grid += `<text x="${xx.toFixed(1)}" y="${H - pad.b + 14}" text-anchor="middle" fill="#94a3b8" font-size="10">${xv.toFixed(2)}</text>`;
+        }
+
+        let extras = "";
+        if (opts.includeZero && minY <= 0 && maxY >= 0) {
+          const y0 = sy(0);
+          extras += `<line x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W - pad.r}" y2="${y0.toFixed(1)}" stroke="rgba(248,250,252,0.45)" stroke-dasharray="4,4" stroke-width="1.2"/>`;
+        }
+        if (opts.vLineX !== undefined && opts.vLineX >= minX && opts.vLineX <= maxX) {
+          const vx = sx(opts.vLineX);
+          extras += `<line x1="${vx.toFixed(1)}" y1="${pad.t}" x2="${vx.toFixed(1)}" y2="${H - pad.b}" stroke="${opts.vLineColor || "#f59e0b"}" stroke-dasharray="4,3" stroke-width="1.5"/>`;
+          if (opts.vLineLabel) {
+            extras += `<text x="${Math.min(W - pad.r - 4, vx + 4).toFixed(1)}" y="${pad.t + 12}" fill="${opts.vLineColor || "#f59e0b"}" font-size="10">${opts.vLineLabel}</text>`;
+          }
+        }
+
+        const paths = series.map((s) => {
+          const d = s.values.map((y, i) => `${i === 0 ? "M" : "L"}${sx(xVals[i]).toFixed(1)},${sy(y).toFixed(1)}`).join(" ");
+          return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+        }).join("");
+
+        const legend = series.map((s) => `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:12px;height:3px;background:${s.color};display:inline-block;"></span>${s.name}</span>`).join("");
+
+        el.innerHTML = `
+          <div style="background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.22);border-radius:10px;padding:10px;">
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+              <text x="${W / 2}" y="18" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">${title}</text>
+              ${grid}
+              ${extras}
+              ${paths}
+              <text x="${W / 2}" y="${H - 6}" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${xLabel}</text>
+              <text x="14" y="${H / 2}" text-anchor="middle" fill="#cbd5e1" font-size="10.5" transform="rotate(-90 14 ${H / 2})">${yLabel}</text>
+            </svg>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:0.75rem;opacity:0.9;margin-top:4px;">${legend}</div>
+          </div>
+        `;
+      }
+
+      async function runStability() {
+        const errEl = document.getElementById("stab-error");
+        if (errEl) errEl.textContent = "";
+
+        const params = new URLSearchParams({
+          x_cg_mac: document.getElementById("stab-xcg").value,
+          x_ac_wb_mac: document.getElementById("stab-xac").value,
+          cl_alpha_wb_per_rad: document.getElementById("stab-clwb").value,
+          cl_alpha_t_per_rad: document.getElementById("stab-clt").value,
+          tail_volume_ratio: document.getElementById("stab-vh").value,
+          tail_area_ratio: document.getElementById("stab-st").value,
+          tail_efficiency: document.getElementById("stab-etat").value,
+          downwash_gradient: document.getElementById("stab-deps").value,
+          cm_ac_wb: document.getElementById("stab-cmac").value,
+          tail_incidence_deg: document.getElementById("stab-it").value,
+          elevator_effectiveness: document.getElementById("stab-taue").value,
+          target_cl: document.getElementById("stab-cl").value,
+        });
+
+        try {
+          const [resMain, resCurves] = await Promise.all([
+            fetch(`/api/v1/stability?${params.toString()}`),
+            fetch(`/api/v1/curves/stability?${params.toString()}&points=41`),
+          ]);
+          const data = await resMain.json();
+          if (!resMain.ok) throw new Error(data.detail || "Stability calculation failed");
+          const curves = await resCurves.json();
+          if (!resCurves.ok) throw new Error(curves.detail || "Stability curves failed");
+
+          lastStabData = data;
+          lastStabCurves = curves;
+
+          const badge = document.getElementById("stab-badge");
+          if (badge) {
+            badge.textContent = data.stability_status;
+            if (data.stability_status === "Statically Stable") {
+              badge.style.background = "rgba(34,197,94,0.18)";
+              badge.style.color = "#4ade80";
+              badge.style.borderColor = "rgba(74,222,128,0.45)";
+            } else if (data.stability_status === "Statically Unstable") {
+              badge.style.background = "rgba(239,68,68,0.18)";
+              badge.style.color = "#f87171";
+              badge.style.borderColor = "rgba(248,113,113,0.45)";
+            } else {
+              badge.style.background = "rgba(234,179,8,0.18)";
+              badge.style.color = "#facc15";
+              badge.style.borderColor = "rgba(250,204,21,0.45)";
+            }
+          }
+
+          document.getElementById("stab-note").textContent = data.regime_note;
+          renderMacBar(data);
+
+          const cards = [
+            ["Neutral Point (x_np)", fmt(data.x_np_mac, 3, " MAC")],
+            ["Static Margin", fmt(data.static_margin_pct, 1, "% MAC")],
+            ["C_mα (Pitch Stiffness)", fmt(data.cm_alpha_per_rad, 3, " /rad")],
+            ["C_m,0 (Zero-Lift Pitch)", fmt(data.cm_0, 4)],
+            ["Trim α (at Target C_L)", fmt(data.alpha_trim_deg, 2, "°")],
+            ["Trim Elevator δ_e", fmt(data.delta_e_trim_deg, 2, "°")],
+            ["Control Power C_m,δe", fmt(data.cm_delta_e_per_rad, 3, " /rad")],
+            ["Stick-Fixed Trim α (δ_e=0)", fmt(data.alpha_trim_zero_elev_deg, 2, "°")],
+            ["Total Lift Slope C_Lα", fmt(data.cl_alpha_total_per_rad, 3, " /rad")],
+            ["Trim Gradient dδ_e/dC_L", fmt(data.d_delta_e_d_cl_deg, 2, " °/CL")],
+          ];
+
+          document.getElementById("stab-grid").innerHTML = cards.map(([k, v]) => `
+            <div style="background:rgba(15,23,42,0.5);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:10px;">
+              <div style="font-size:0.76rem;opacity:0.75;">${k}</div>
+              <div style="font-size:1.05rem;font-weight:700;margin-top:3px;font-family:monospace;">${v}</div>
+            </div>
+          `).join("");
+
+          document.getElementById("stab-comp-body").innerHTML = (data.components || []).map((c) => `
+            <tr style="border-bottom:1px solid rgba(148,163,184,0.14);">
+              <td style="padding:8px;font-weight:600;">${c.component}</td>
+              <td style="padding:8px;font-family:monospace;">${fmt(c.cm_0_contrib, 4)}</td>
+              <td style="padding:8px;font-family:monospace;">${fmt(c.cm_alpha_per_rad, 4)}</td>
+              <td style="padding:8px;font-family:monospace;">${fmt(c.cl_alpha_per_rad, 4)}</td>
+              <td style="padding:8px;opacity:0.85;">${c.note}</td>
+            </tr>
+          `).join("");
+
+          renderStabSvg(
+            "stab-chart-cm",
+            "Pitching Moment C_m vs Angle of Attack α",
+            "Angle of Attack α (deg)",
+            "C_m",
+            curves.cm_vs_alpha.alpha_deg,
+            [
+              { name: "δ_e = 0°", values: curves.cm_vs_alpha.cm_zero_elev, color: "#38bdf8", width: 2.2 },
+              { name: "δ_e = -5° (Up)", values: curves.cm_vs_alpha.cm_elev_up_5deg, color: "#4ade80", dash: "4,3" },
+              { name: "δ_e = +5° (Down)", values: curves.cm_vs_alpha.cm_elev_down_5deg, color: "#f87171", dash: "4,3" },
+              { name: `Trim δ_e (${fmt(data.delta_e_trim_deg, 1, "°")})`, values: curves.cm_vs_alpha.cm_trim_elev, color: "#f59e0b", width: 2.2 },
+            ],
+            { includeZero: true, vLineX: data.alpha_trim_deg, vLineColor: "#f59e0b", vLineLabel: "α_trim" }
+          );
+
+          renderStabSvg(
+            "stab-chart-cg",
+            "Static Margin (%) vs CG Position",
+            "CG Location (x_cg / MAC)",
+            "Static Margin (%)",
+            curves.cg_sweep.x_cg_mac,
+            [
+              { name: "Static Margin (% MAC)", values: curves.cg_sweep.static_margin_pct, color: "#4ade80", width: 2.3 },
+            ],
+            { includeZero: true, vLineX: curves.x_np_mac, vLineColor: "#f59e0b", vLineLabel: `x_np=${curves.x_np_mac.toFixed(2)}` }
+          );
+
+          renderStabSvg(
+            "stab-chart-trim",
+            "Trim Elevator δ_e & Trim α vs Target C_L",
+            "Lift Coefficient C_L",
+            "Degrees (°)",
+            curves.trim_vs_cl.cl,
+            [
+              { name: "Trim Elevator δ_e (°)", values: curves.trim_vs_cl.delta_e_trim_deg, color: "#f472b6", width: 2.2 },
+              { name: "Trim α (°)", values: curves.trim_vs_cl.alpha_trim_deg, color: "#38bdf8", width: 2.0 },
+            ],
+            { includeZero: true, vLineX: data.target_cl, vLineColor: "#38bdf8", vLineLabel: `C_L=${data.target_cl.toFixed(2)}` }
+          );
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || "Error computing stability";
+        }
+      }
+
+      const form = document.getElementById("stab-form");
+      if (form) form.addEventListener("submit", (e) => { e.preventDefault(); runStability(); });
+      document.getElementById("stab-preset-c172")?.addEventListener("click", () => applyPreset("c172"));
+      document.getElementById("stab-preset-airliner")?.addEventListener("click", () => applyPreset("airliner"));
+      document.getElementById("stab-preset-f16")?.addEventListener("click", () => applyPreset("f16"));
+      document.getElementById("stab-preset-uav")?.addEventListener("click", () => applyPreset("uav"));
+
+      document.getElementById("stab-dl-json")?.addEventListener("click", () => {
+        if (!lastStabData) return;
+        const blob = new Blob([JSON.stringify(lastStabData, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "longitudinal_stability.json";
+        a.click();
+      });
+
+      document.getElementById("stab-dl-csv")?.addEventListener("click", () => {
+        if (!lastStabCurves) return;
+        const c = lastStabCurves.cm_vs_alpha;
+        const rows = ["alpha_deg,cm_zero_elev,cm_elev_up_5deg,cm_elev_down_5deg,cm_trim_elev"];
+        for (let i = 0; i < c.alpha_deg.length; i++) {
+          rows.push([c.alpha_deg[i], c.cm_zero_elev[i], c.cm_elev_up_5deg[i], c.cm_elev_down_5deg[i], c.cm_trim_elev[i]].join(","));
+        }
+        const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "stability_cm_vs_alpha.csv";
+        a.click();
+      });
+
+      const stabTabBtn = document.getElementById("tab-btn-stability");
+      if (stabTabBtn) {
+        stabTabBtn.addEventListener("click", () => {
+          if (!lastStabData) runStability();
+        });
+      }
+    })();
+
+  </script>
+</body>
+</html>
